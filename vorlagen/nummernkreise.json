@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kreise": {
+    "standort1": {
+      "rechnung": {
+        "jahr": 2026,
+        "letzte": 42
+      },
+      "abrechnung": {
+        "jahr": 2026,
+        "letzte": 8
+      }
+    },
+    "standort2": {
+      "rechnung": {
+        "jahr": 2026,
+        "letzte": 17
+      },
+      "abrechnung": {
+        "jahr": 2026,
+        "letzte": 3
+      }
+    }
+  },
+  "vergeben": [
+    {
+      "nr": "AB-2026-S1-00007",
+      "firma": "standort1",
+      "kreis": "abrechnung",
+      "datum": "2026-04-03",
+      "lvcode": "vemap 2024-4",
+      "leistung": "Teilleistung 1",
+      "leistungId": "3f2c8a1e-6b0d-4c55-9a47-1d2e8f7b9c01",
+      "bautagebuchId": "5b6e2d90-1c4a-4e7f-8d3b-9a0f2c6e1b58",
+      "netto": "19048.67",
+      "von": "Maria Muster",
+      "status": "abgeschlossen"
+    },
+    {
+      "nr": "AB-2026-S1-00008",
+      "firma": "standort1",
+      "kreis": "abrechnung",
+      "datum": "2026-05-05",
+      "lvcode": "vemap 2024-4",
+      "leistung": "Teilleistung 2",
+      "leistungId": "8a91d4b2-27e3-4f6a-b0c8-5e1f3a9d7e42",
+      "bautagebuchId": "5b6e2d90-1c4a-4e7f-8d3b-9a0f2c6e1b58",
+      "netto": "16668.91",
+      "von": "Maria Muster",
+      "status": "abgeschlossen"
+    }
+  ]
+}

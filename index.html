@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LV-Module</title>
+<link rel="stylesheet" href="lib/fonts/fonts.css">
+<link rel="stylesheet" href="lib/zugang.css">
+<script src="daten/benutzer.js" onerror="window.LV_ZUGANG_FEHLT=true"></script>
+<script src="daten/lizenz.js"></script>
+<script src="lib/rechtliches.js"></script>
+<script src="lib/zugang.js"></script>
+<script src="lib/qrcode-1.4.4.js"></script>
+</head>
+<body>
+<header><div class="wrap kopf"><a class="brand" href="#start">LV·Module <span>· ÖNORM A2063 · lokal</span></a>
+  <div class="kopf-r"><nav class="menue" id="menue" aria-label="Menü"></nav><button class="theme-btn" type="button" data-lv-sprachwahl>EN</button><button class="theme-btn" id="themeBtn" type="button">Hell / Dunkel</button></div></div></header>
+<main id="haupt" class="wrap schmal"></main>
+<footer><div class="wrap fuss"><span>© 2026 by Lerchster &amp; Claude.ai</span><span id="lizenz"></span><span class="recht-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#nutzung">Nutzungsbedingungen</a> · <a href="#barrierefreiheit">Barrierefreiheit</a></span><span id="stand"></span></div></footer>
+
+<script>
+'use strict';
+// ─── Module: bei einer neuen Version nur hier Dateiname und Version ändern ───
+const MODULE = [
+  { k: 'viewer', name: 'LV-Viewer', datei: 'lv-viewer_590.html', version: '5.9.0', rolle: 'ag', rolleText: 'Auftraggeber · Planung',
+    text: 'Leistungsverzeichnis (ONLV) ansehen, Mengen planen und das Deckblatt ausfüllen.',
+    punkte: ['Mengen und Kostenaufstellung', 'Deckblatt mit LAA-Aufteilung', 'Daten WFM: Excel, PDF, XML'], ergebnis: ['.xml', 'Mengen-XML'] },
+  { k: 'digbtb', name: 'LV-digBtb', datei: 'lv-digbtb_180.html', version: '1.8.0', rolle: 'an', rolleText: 'Auftragnehmer · Baustelle',
+    text: 'Digitales Bautagebuch: erbrachte Mengen je Teil-, Schluss- oder Gesamtrechnung bzw. -gutschrift erfassen.',
+    punkte: ['Soll aus der Mengen-XML', 'Anmerkung, Fotos und Beilagen je Position', 'Zur Abrechnung weiterleiten'], ergebnis: ['.dbtb', 'Bautagebuch'] },
+  { k: 'abrechner', name: 'LV-Abrechner', datei: 'lv-abrechner_180.html', version: '1.8.0', rolle: 'an', rolleText: 'Auftragnehmer · Abrechnung',
+    text: 'Leistungen aus dem Bautagebuch abrechnen – Teilrechnungen je Leistung, Schlussrechnung abzüglich der Teilrechnungen.',
+    punkte: ['Rechnung (PDF, XML) mit 20 % USt', 'oder Abrechnung .abrv im Gutschriftverfahren', 'Dokumentationspaket für den Auftraggeber'], ergebnis: ['.abrv', 'Rechnung'] },
+  { k: 'gutschrift', name: 'LV-Gutschrift', datei: 'lv-gutschrift_140.html', version: '1.4.0', rolle: 'ag', rolleText: 'Auftraggeber · Prüfung',
+    text: 'Abrechnungen (.abrv) des Auftragnehmers prüfen und gutschreiben – mit den Preisen des Auftraggebers.',
+    punkte: ['Prüfmengen mit Begründung', 'Teil-, Schluss- oder Gesamtgutschrift', 'PDF mit 20 % USt'], ergebnis: ['.pdf', 'Gutschrift'] },
+];
+const MIN_PW = 12, MAX_FEHL = 5;
+const STATUS_TEXT = { wartet: 'wartet auf Freischaltung', aktiv: 'aktiv', gesperrt: 'gesperrt' };
+
+let DB = window.LV_ZUGANG || null;
+window.name = 'lvStart';   // „Module“ in den Modulen springt in diesen Tab zurück
+const Z = { vor: null, neueCodes: null, meldung: null };   // vor = { uid, key, zeit, geheimnis }
+const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jetztIso = () => new Date().toISOString();
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : LVZ.b64(LVZ.zufall(16)));
+const norm = s => String(s || '').trim().toLowerCase();
+document.getElementById('stand').textContent = MODULE.map(m => `${m.name} ${m.version}`).join(' · ');
+// ─── Lizenz aus daten/lizenz.js ───
+(function () {
+  const L = window.LICENSE, el = document.getElementById('lizenz');
+  if (!el) return;
+  if (!L || (!L.holder && !L.id)) { el.textContent = 'keine Lizenzdatei (daten\\lizenz.js)'; return; }
+  const ed = { light: 'Light', pro: 'Pro', extended: 'Extended' }[String(L.edition || 'extended').toLowerCase()] || 'Extended';
+  const bis = String(L.validUntil || '');
+  const abgel = /^\d{4}-\d{2}-\d{2}$/.test(bis) && bis < new Date().toISOString().slice(0, 10);
+  const fd = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('.') : s;
+  el.textContent = ['Lizenz ' + (L.id || '—'), L.holder || '—', ed, bis ? (abgel ? 'abgelaufen am ' : 'gültig bis ') + fd(bis) : ''].filter(Boolean).join(' · ');
+  if (abgel) el.style.color = 'var(--fehl)';
+  el.title = `Lizenznehmer: ${L.holder || '—'}\nLizenz-ID: ${L.id || '—'}\nAusgestellt: ${fd(String(L.issued || '—'))}\nGültig bis: ${fd(bis) || '—'}\nEdition: ${ed}`;
+})();
+
+
+// ═══ Programmordner und Benutzerdatei ════════════════════════
+function idb() {
+  return new Promise((ok, err) => { const r = indexedDB.open('lv-zugang', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error); });
+}
+async function idbGet(k) { try { const d = await idb(); return await new Promise(ok => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function idbSet(k, v) { try { const d = await idb(); await new Promise(ok => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { /* ohne Speicher */ } }
+
+async function ordner(interaktiv) {
+  let hd = await idbGet('programmordner');
+  if (hd) {
+    let p = 'denied';
+    try { p = await hd.queryPermission({ mode: 'readwrite' }); if (p !== 'granted' && interaktiv) p = await hd.requestPermission({ mode: 'readwrite' }); } catch (e) { p = 'denied'; }
+    if (p === 'granted') return hd;
+    if (!interaktiv) return null;
+  }
+  if (!interaktiv) return null;
+  if (typeof window.showDirectoryPicker !== 'function') throw new Error('Dieser Browser kann nicht in Ordner schreiben. Bitte Chrome oder Edge verwenden.');
+  hd = await window.showDirectoryPicker({ id: 'lv-programmordner', mode: 'readwrite' });
+  let hatIndex = false;
+  for await (const e of hd.values()) if (e.kind === 'file' && e.name === 'index.html') hatIndex = true;
+  if (!hatIndex && !confirm(`Im Ordner „${hd.name}“ liegt keine index.html. Bitte den Ordner wählen, in dem diese Startseite liegt.\n\nTrotzdem „${hd.name}“ verwenden?`)) throw new Error('Kein Programmordner gewählt.');
+  await idbSet('programmordner', hd);
+  return hd;
+}
+async function dateiLesen(hd) {
+  try {
+    const d = await hd.getDirectoryHandle('daten');
+    const t = await (await (await d.getFileHandle('benutzer.js')).getFile()).text();
+    const w = {}; new Function('window', t)(w);
+    return w.LV_ZUGANG || null;
+  } catch (e) { if (e && e.name === 'NotFoundError') return null; throw e; }
+}
+async function dateiSchreiben(hd, db) {
+  const d = await hd.getDirectoryHandle('daten', { create: true });
+  const w = await (await d.getFileHandle('benutzer.js', { create: true })).createWritable();
+  await w.write('/* LV-Module – Benutzer der lokalen Anmeldung. Bitte nicht von Hand bearbeiten (Admin-Bereich der Startseite). */\nwindow.LV_ZUGANG = ' + JSON.stringify(db, null, 1) + ';\n');
+  await w.close();
+}
+// Ändert die Benutzerdatei: neuesten Stand lesen, ändern, schreiben
+async function dbAendern(fn, interaktiv = true) {
+  const hd = await ordner(interaktiv);
+  if (!hd) throw new Error('Kein Schreibzugriff auf den Programmordner.');
+  const db = await dateiLesen(hd);
+  if (!db) throw new Error(`Im Ordner „${hd.name}“ gibt es kein daten\\benutzer.js. Ist das der richtige Programmordner?`);
+  if (DB && db.id !== DB.id) throw new Error(`Der Ordner „${hd.name}“ gehört zu einer anderen Installation.`);
+  const r = await fn(db);
+  db.geaendert = jetztIso();
+  db.protokoll = (db.protokoll || []).slice(-500);
+  await dateiSchreiben(hd, db);
+  DB = window.LV_ZUGANG = db;
+  return r;
+}
+function proto(db, ereignis, u, details) {
+  db.protokoll = db.protokoll || [];
+  db.protokoll.push({ zeit: jetztIso(), ereignis, uid: u ? u.id : null, email: u ? u.email : '', details: details || '' });
+}
+// Nebensächliches (Protokoll, letzte Anmeldung): nur schreiben, wenn der Zugriff ohne Rückfrage erlaubt ist
+async function nebenbei(fn) { try { await dbAendern(fn, false); } catch (e) { /* ohne Schreibrecht: überspringen */ } }
+const benutzerVon = (db, id) => db.benutzer.find(x => x.id === id);
+const admins = () => (DB ? DB.benutzer.filter(x => x.admin && x.status === 'aktiv') : []);
+function mailto(an, betreff, text) {
+  return 'mailto:' + an.map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+}
+
+// Fehlversuche (in der Datei, falls schreibbar, und in diesem Browser)
+function fehlLesen() { try { return JSON.parse(localStorage.getItem('lvZugangFehl') || '{}'); } catch (e) { return {}; } }
+function fehlSchreiben(m) { try { localStorage.setItem('lvZugangFehl', JSON.stringify(m)); } catch (e) { /* ohne Speicher */ } }
+function gesperrtBis(email, u) {
+  const m = fehlLesen()[norm(email)];
+  return Math.max(m && m.bis ? m.bis : 0, u && u.gesperrt_bis ? u.gesperrt_bis : 0);
+}
+function fehlversuch(email, u) {
+  const m = fehlLesen(); const e = m[norm(email)] || { n: 0, bis: 0 };
+  e.n++;
+  if (e.n >= MAX_FEHL) { e.n = 0; e.bis = Date.now() + 15 * 60000; }
+  m[norm(email)] = e; fehlSchreiben(m);
+  if (u) nebenbei(db => { const x = benutzerVon(db, u.id); if (!x) return; x.fehlversuche = (x.fehlversuche || 0) + 1;
+    if (x.fehlversuche >= MAX_FEHL) { x.fehlversuche = 0; x.gesperrt_bis = Date.now() + 15 * 60000; proto(db, 'konto_zeitsperre', x, '15 Minuten'); }
+    proto(db, 'anmeldung_fehler', x); });
+}
+function fehlLoeschen(email) { const m = fehlLesen(); delete m[norm(email)]; fehlSchreiben(m); }
+
+// ═══ Darstellung ═════════════════════════════════════════════
+function feld(name, label, typ = 'text', wert = '', attr = '') {
+  const pw = typ === 'password';
+  return `<label class="feld" for="f_${name}"><span>${h(label)}</span>${pw ? '<span class="pw-wrap">' : ''}<input id="f_${name}" name="${name}" type="${typ}" value="${h(wert)}" ${attr}>`
+    + (pw ? `<button type="button" class="pw-zeigen" data-fuer="f_${name}" title="Passwort anzeigen" aria-label="Passwort anzeigen">◉</button></span>` : '') + '</label>';
+}
+const knopf = (t, k = 'primaer', extra = '') => `<button type="submit" class="knopf ${k}" ${extra}>${h(t)}</button>`;
+const codeFeld = (l = 'Code aus dem Microsoft Authenticator') => feld('code', l, 'text', '', 'inputmode="numeric" autocomplete="one-time-code" maxlength="12" required placeholder="123 456" class="code"');
+const pwRegel = `<p class="klein">Mindestens ${MIN_PW} Zeichen. Ein langer Satz ist sicherer und leichter zu merken als ein kurzes, kompliziertes Passwort.</p>`;
+function pwFehler(pw, pw2, email) {
+  if (pw.length < MIN_PW) return `Das Passwort braucht mindestens ${MIN_PW} Zeichen.`;
+  if (pw !== pw2) return 'Die beiden Passwörter stimmen nicht überein.';
+  const lokal = norm(email).split('@')[0];
+  if (lokal.length >= 4 && pw.toLowerCase().includes(lokal)) return 'Das Passwort darf die E-Mail-Adresse nicht enthalten.';
+  if (/^(.)\1+$/.test(pw)) return 'Das Passwort ist zu einfach.';
+  return '';
+}
+
+function seite(titel, inhalt, o = {}) {
+  document.title = titel + ' · LV-Module';
+  const m = document.getElementById('haupt');
+  m.className = o.breit ? 'wrap' : 'wrap schmal';
+  let meld = '';
+  const info = Z.meldung; Z.meldung = null;
+  [['ok', o.ok], ['fehler', o.fehler], ['info', info]].forEach(([k, t]) => { if (t) meld += `<div class="meldung ${k}" role="${k === 'fehler' ? 'alert' : 'status'}">${t}</div>`; });
+  m.innerHTML = o.breit ? meld + inhalt : `<div class="karte-form"><h1>${h(titel)}</h1>${meld}${inhalt}</div>`;
+  m.querySelectorAll('.pw-zeigen').forEach(b => b.addEventListener('click', () => {
+    const i = document.getElementById(b.dataset.fuer); const z = i.type === 'password'; i.type = z ? 'text' : 'password'; b.classList.toggle('an', z);
+  }));
+  m.querySelectorAll('form[data-f]').forEach(f => f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const btn = ev.submitter;
+    f.querySelectorAll('button[type=submit]').forEach(b => { b.disabled = true; });
+    try { await FORMS[f.dataset.f](f, btn ? btn.value : ''); }
+    catch (e) { console.warn(e); seiteFehler(e); }
+  }));
+  m.querySelectorAll('[data-bestaetigen]').forEach(b => b.addEventListener('click', e => { if (!confirm(b.dataset.bestaetigen)) e.preventDefault(); }));
+  const af = m.querySelector('[autofocus]'); if (af) af.focus();
+  menue();
+  window.scrollTo(0, 0);
+}
+function seiteFehler(e) {
+  const t = (e && e.name === 'AbortError') ? 'Abgebrochen – nichts geändert.' : h(e && e.message ? e.message : e);
+  Z.letzterFehler = t;
+  route();
+}
+async function menue() {
+  const n = document.getElementById('menue');
+  const r = DB ? await LVZ.sitzungPruefen(DB) : { ok: false };
+  n.innerHTML = r.ok ? `<span class="wer" title="${h(r.u.email)}">${h(r.u.name)}</span><a href="#start">Module</a><a href="#konto">Konto</a>${r.u.admin ? '<a href="#admin">Admin</a>' : ''}<a href="#abmelden">Abmelden</a>` : '';
+}
+function go(ziel) { if (location.hash === '#' + ziel) route(); else location.hash = ziel; }
+
+// ═══ Seiten ══════════════════════════════════════════════════
+function hashTeile() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  const [name, q] = raw.split('?');
+  return { name: name || '', q: new URLSearchParams(q || '') };
+}
+// Neuesten Stand der Benutzerdatei holen (nur wenn ohne Rückfrage lesbar)
+// Lädt daten/benutzer.js neu (wie beim Seitenaufruf, braucht keine Ordnerfreigabe)
+function dbNeuLaden() {
+  return new Promise(fertig => {
+    const vorher = window.LV_ZUGANG;
+    const sc = document.createElement('script');
+    sc.src = 'daten/benutzer.js?t=' + Date.now();
+    const ende = () => {
+      sc.remove();
+      const db = window.LV_ZUGANG;
+      if (db && Array.isArray(db.benutzer) && (!DB || db.id === DB.id)) DB = db; else window.LV_ZUGANG = vorher;
+      fertig();
+    };
+    sc.onload = ende; sc.onerror = ende;
+    document.head.appendChild(sc);
+  });
+}
+async function route() {
+  await dbNeuLaden();
+  const { name, q } = hashTeile();
+  const fehler = Z.letzterFehler || ''; Z.letzterFehler = '';
+  if (window.RECHT_SEITEN && window.RECHT_SEITEN[name]) return v_recht(name);
+  if (!DB) return v_einrichtung(fehler);
+  if (name === 'abmelden') {
+    const s = LVZ.sitzungLesen();
+    if (s) await nebenbei(db => proto(db, 'abmeldung', benutzerVon(db, s.uid)));
+    LVZ.sitzungEnde(); Z.vor = null;
+    Z.meldung = 'Du bist abgemeldet.';
+    return go('anmelden');
+  }
+  const r = await LVZ.sitzungPruefen(DB);
+  const views = { anmelden: v_anmelden, code: v_code, einrichten2fa: v_2fa, neuespw: v_neuespw, registrieren: v_registrieren, vergessen: v_vergessen };
+  if (views[name]) return views[name](fehler, q);
+  if (!r.ok) return v_anmelden(fehler, q);
+  if (name === 'codes') return v_codes();
+  if (name === 'konto') return v_konto(r.u, fehler);
+  if (name === 'admin') return r.u.admin ? v_admin(r.u, q.get('t') || 'benutzer', fehler) : seite('Kein Zugriff', '<p>Dieser Bereich ist nur für Administratoren.</p>');
+  return v_start(r.u, r.s);
+}
+window.addEventListener('hashchange', route);
+
+// ═══ Impressum, Datenschutz, Nutzungsbedingungen (Texte: lib/rechtliches.js) ═══
+function betreiber() {
+  const d = {};
+  (window.BETREIBER_FELDER || []).forEach(([k, , v]) => { d[k] = v; });
+  const b = (DB && DB.betreiber) || {};
+  Object.keys(d).forEach(k => { if (typeof b[k] === 'string') d[k] = b[k]; });
+  return d;
+}
+function betreiberOffen() {
+  const b = betreiber();
+  return (window.BETREIBER_FELDER || []).filter(([k]) => (['name', 'anschrift', 'email', 'gerichtsstand'].includes(k) && !String(b[k]).trim()) || String(b[k]).includes('[')).map(f => f[1]);
+}
+function rechtHtml(art) {
+  const b = betreiber();
+  const w = Object.assign({ stand: window.RECHT_STAND, link_nutzung: '#nutzung', link_deutsch: '?sprache=de#' + art }, Object.fromEntries(Object.entries(b).map(([k, v]) => [k, h(v)])));
+  if (!String(b.gegenstand_en || '').trim()) w.gegenstand_en = h(b.gegenstand || '');
+  return rechtSeiten()[art][1]
+    .replace(/<(p|span) data-opt="(\w+)">([\s\S]*?)<\/\1>/g, (m, t, k, i) => String(b[k] || '').trim() ? `<${t}>${i}</${t}>` : '')
+    .replace(/\{\{(\w+)\}\}/g, (m, k) => w[k] !== undefined ? w[k] : '');
+}
+// Rechtstexte: auf Englisch die unverbindliche Übersetzung (es gilt die deutsche Fassung)
+const rechtEn = () => typeof window.lvSprache === 'function' && window.lvSprache() === 'en' && !!window.RECHT_SEITEN_EN;
+const rechtSeiten = () => rechtEn() ? window.RECHT_SEITEN_EN : window.RECHT_SEITEN;
+function v_recht(art) {
+  const [t] = rechtSeiten()[art];
+  const l = rechtEn() ? { impressum: 'Legal Notice', datenschutz: 'Privacy', nutzung: 'Terms of Use', barrierefreiheit: 'Accessibility' }
+                      : { impressum: 'Impressum', datenschutz: 'Datenschutz', nutzung: 'Nutzungsbedingungen', barrierefreiheit: 'Barrierefreiheit' };
+  seite(t, `<article class="recht" lang="${rechtEn() ? 'en-GB' : 'de'}"><h1 class="seiten-titel">${h(t)}</h1>${rechtHtml(art)}
+    <p class="recht-fuss">${Object.keys(l).filter(k => k !== art).map(k => `<a href="#${k}">${l[k]}</a>`).join(' · ')} · <a href="#start">${rechtEn() ? 'Back to the start page' : 'Zur Startseite'}</a></p></article>`, { breit: true });
+}
+document.addEventListener('lv-sprache', () => { if (document.querySelector('article.recht')) route(); });
+
+function v_einrichtung(fehler) {
+  if (DB) return go('anmelden');
+  const pruef = [
+    [location.protocol === 'file:' || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1', 'Aufruf aus dem Ordner (file://)'],
+    [typeof window.showDirectoryPicker === 'function', 'Schreibzugriff auf Ordner (Chrome oder Edge)'],
+    [!!(window.crypto && crypto.subtle), 'Verschlüsselung im Browser (Web Crypto)'],
+    [(() => { try { localStorage.setItem('lvZT', '1'); localStorage.removeItem('lvZT'); return true; } catch (e) { return false; } })(), 'Browserspeicher für die Anmeldung'],
+  ];
+  const ok = pruef.every(p => p[0]);
+  seite('Einrichtung', `<p>Noch gibt es keine Benutzer. Lege hier den ersten <b>Administrator</b> an. Die Benutzer werden in <b>daten\\benutzer.js</b> in diesem Ordner gespeichert.</p>
+    <ul class="pruef">${pruef.map(p => `<li class="${p[0] ? 'ja' : 'nein'}">${p[0] ? '✓' : '✗'} ${h(p[1])}</li>`).join('')}</ul>`
+    + (ok ? `<form data-f="einrichtung" class="form">${feld('name', 'Vor- und Nachname', 'text', '', 'required autocomplete="name" autofocus')}
+      ${feld('email', 'E-Mail-Adresse', 'email', '', 'required autocomplete="username"')}
+      ${feld('passwort', 'Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}
+      ${feld('passwort2', 'Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}
+      <p class="klein">Beim Speichern fragt der Browser nach dem Ordner: <b>diesen Programmordner</b> (mit index.html) wählen und das Bearbeiten erlauben.</p>
+      ${knopf('Administrator anlegen')}</form>` : '<p class="meldung fehler">Bitte Chrome oder Edge verwenden.</p>'), { fehler });
+}
+
+function v_anmelden(fehler, q) {
+  const grund = q ? q.get('grund') || '' : '';
+  let info = '';
+  if (grund === 'abgelaufen') info = 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.';
+  else if (grund.startsWith('recht:')) { const m = MODULE.find(x => x.k === grund.slice(6)); info = `Für ${h(m ? m.name : 'dieses Modul')} fehlt die Berechtigung. Bitte beim Administrator anfragen.`; }
+  else if (grund === 'anmelden' || grund === 'einrichtung') info = 'Bitte zuerst anmelden.';
+  if (info) Z.meldung = info;
+  Z.weiter = q && q.get('weiter') ? q.get('weiter') : Z.weiter;
+  seite('Anmelden', `<form data-f="anmelden" class="form">${feld('email', 'E-Mail-Adresse', 'email', Z.email || '', 'required autocomplete="username" autofocus')}
+    ${feld('passwort', 'Passwort', 'password', '', 'required autocomplete="current-password"')}${knopf('Weiter')}</form>
+    <div class="links"><a href="#vergessen">Passwort vergessen?</a><a href="#registrieren">Zugang beantragen</a></div>
+    <p class="klein">Danach wird der 6-stellige Code aus dem Microsoft Authenticator abgefragt.</p>
+    <p class="klein recht-hinweis">Die Nutzung erfolgt nach den <a href="#nutzung">Nutzungsbedingungen</a>: Die Software wird bereitgestellt, wie sie ist und sofern sie aufrufbar ist; auch nach der Freischaltung besteht kein Anspruch auf Anpassungen oder weitere Rechte.<br><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>`, { fehler });
+}
+function vorBenutzer() {
+  if (!Z.vor || Date.now() - Z.vor.zeit > 10 * 60000) { Z.vor = null; Z.meldung = 'Bitte erneut anmelden.'; go('anmelden'); return null; }
+  const u = benutzerVon(DB, Z.vor.uid);
+  if (!u || u.status !== 'aktiv') { Z.vor = null; go('anmelden'); return null; }
+  return u;
+}
+function v_code(fehler) {
+  const u = vorBenutzer(); if (!u) return;
+  if (!u.totp) return go('einrichten2fa');
+  seite('Bestätigungscode', `<p>Öffne den <b>Microsoft Authenticator</b> und gib den 6-stelligen Code für <b>LV-Module</b> ein.</p>
+    <form data-f="code" class="form">${codeFeld()}${knopf('Anmelden')}</form>
+    <details class="klein"><summary>Handy nicht zur Hand?</summary><p>Statt des Codes kannst du einen deiner <b>Wiederherstellungscodes</b> eingeben (Form XXXXX-XXXXX). Jeder Code gilt nur einmal.</p></details>
+    <div class="links"><a href="#anmelden">Abbrechen</a></div>`, { fehler });
+}
+function v_2fa(fehler) {
+  const u = vorBenutzer(); if (!u) return;
+  if (u.totp) return go('code');
+  if (!Z.vor.geheimnis) Z.vor.geheimnis = LVZ.totpGeheimnisNeu();
+  const g = Z.vor.geheimnis;
+  const uri = 'otpauth://totp/' + encodeURIComponent('LV-Module:' + u.email) + '?secret=' + g + '&issuer=' + encodeURIComponent('LV-Module') + '&algorithm=SHA1&digits=6&period=30';
+  seite('Microsoft Authenticator einrichten', `<ol class="schritte"><li><b>Microsoft Authenticator</b> am Handy installieren (App Store bzw. Google Play) und öffnen.</li>
+    <li><b>+</b> antippen → <b>Anderes Konto (Google, Facebook usw.)</b> → QR-Code scannen.</li><li>Den 6-stelligen Code, den die App jetzt anzeigt, unten eingeben.</li></ol>
+    <div class="qr-box"><div id="qr" class="qr" role="img" aria-label="QR-Code für den Microsoft Authenticator"></div>
+    <div class="qr-alt"><span class="klein">Scannen nicht möglich? In der App „Code manuell eingeben“ wählen:</span>
+    <div class="geheim"><span class="klein">Konto</span><code>${h(u.email)}</code><span class="klein">Schlüssel</span><code>${h(g.replace(/(.{4})/g, '$1 ').trim())}</code></div></div></div>
+    <form data-f="einrichten2fa" class="form">${codeFeld('Code aus der App')}${knopf('Bestätigen und anmelden')}</form>
+    <p class="klein">Beim Speichern fragt der Browser eventuell, ob die Startseite den Programmordner bearbeiten darf – bitte erlauben.</p>`, { fehler });
+  const q = qrcode(0, 'M'); q.addData(uri); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+function v_neuespw(fehler) {
+  const u = vorBenutzer(); if (!u) return;
+  seite('Neues Passwort festlegen', `<p>Der Administrator hat deinen Zugang zurückgesetzt. Bitte jetzt ein eigenes Passwort festlegen; danach richtest du den Microsoft Authenticator neu ein.</p>
+    <form data-f="neuespw" class="form">${feld('passwort', 'Neues Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password" autofocus`)}
+    ${feld('passwort2', 'Neues Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}${knopf('Speichern')}</form>`, { fehler });
+}
+function v_codes() {
+  const r = Z.neueCodes; Z.neueCodes = null;
+  if (!r) return go('start');
+  seite('Wiederherstellungscodes', `<p>Mit diesen Codes kommst du hinein, wenn das Handy nicht verfügbar ist, und du kannst damit auch ein <b>vergessenes Passwort</b> selbst ersetzen. <b>Jeder Code gilt einmal.</b> Bitte jetzt ausdrucken oder sicher ablegen – sie werden nur dieses eine Mal angezeigt.</p>
+    <ul class="codes">${r.codes.map(c => `<li><code>${h(c)}</code></li>`).join('')}</ul><p class="klein">Konto: ${h(r.email)} · erstellt ${new Date().toLocaleString('de-AT')}</p>
+    <div class="knopfzeile"><button type="button" class="knopf" onclick="window.print()">Drucken</button><a class="knopf primaer" href="#start">Weiter zu den Modulen</a></div>`);
+}
+function v_registrieren(fehler) {
+  const d = Z.reg || {};
+  seite('Zugang beantragen', `<form data-f="registrieren" class="form">${feld('name', 'Vor- und Nachname', 'text', d.name, 'required maxlength="100" autocomplete="name"')}
+    ${feld('firma', 'Firma', 'text', d.firma, 'maxlength="100" autocomplete="organization"')}${feld('email', 'E-Mail-Adresse', 'email', d.email, 'required autocomplete="email"')}
+    ${feld('passwort', 'Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}${feld('passwort2', 'Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}
+    <label class="check"><input type="checkbox" name="zustimmung" value="1" required> <span>Ich akzeptiere die <a href="#nutzung" target="_blank">Nutzungsbedingungen</a>. Mir ist bewusst, dass ich auch nach der Freischaltung keinen Anspruch auf Anpassungen, Adaptierungen oder weitere Rechte habe und die Software so nutze, wie sie ist und sofern sie aufrufbar ist. Die <a href="#datenschutz" target="_blank">Datenschutzerklärung</a> habe ich gelesen; Name, Firma und E-Mail-Adresse dürfen für die Verwaltung des Zugangs gespeichert werden.</span></label>${knopf('Zugang beantragen')}</form>
+    <p class="klein">Der Antrag wird in diesem Programmordner gespeichert; der Browser fragt dafür nach dem Ordner. Danach schaltet der Administrator den Zugang frei. Für die Anmeldung brauchst du den <b>Microsoft Authenticator</b> am Handy.</p>
+    <div class="links"><a href="#anmelden">Schon registriert? Anmelden</a></div>`, { fehler });
+}
+function v_vergessen(fehler) {
+  const an = admins().map(a => a.email);
+  seite('Passwort vergessen', `<p>Mit einem deiner <b>Wiederherstellungscodes</b> legst du hier selbst ein neues Passwort fest. Der Microsoft Authenticator bleibt unverändert.</p>
+    <form data-f="vergessen" class="form">${feld('email', 'E-Mail-Adresse', 'email', Z.email || '', 'required autocomplete="username" autofocus')}
+    ${feld('code', 'Wiederherstellungscode', 'text', '', 'required placeholder="XXXXX-XXXXX" autocomplete="off" class="code"')}
+    ${feld('passwort', 'Neues Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}${feld('passwort2', 'Neues Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}
+    ${knopf('Passwort speichern')}</form>
+    <p class="klein">Keine Codes mehr? Dann kann der Administrator den Zugang zurücksetzen. ${an.length ? `<a href="${h(mailto(an, 'LV-Module: Zugang zurücksetzen', 'Hallo,\n\nich habe mein Passwort für die LV-Module vergessen und keine Wiederherstellungscodes mehr. Bitte den Zugang zurücksetzen.\n\nE-Mail: \n\nDanke'))}">Administrator verständigen</a>` : ''}</p>
+    <div class="links"><a href="#anmelden">Zurück zur Anmeldung</a></div>`, { fehler });
+}
+
+function v_start(u, s) {
+  const pfeil = '<svg viewBox="0 0 40 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 7h36M31 1.5 37.5 7 31 12.5"/></svg>';
+  const alle = MODULE;
+  const karten = alle.map((m, i) => {
+    const darf = m.datei && s.module.includes(m.k);
+    const tag = darf ? 'a' : 'div';
+    const karte = `<${tag} class="card${m.datei ? (darf ? '' : ' gesperrt') : ' later'}"${darf ? ` href="${h(m.datei)}" target="_blank" rel="opener" title="${h(m.name)} in neuem Tab öffnen"` : ' aria-disabled="true"'}>
+      <div class="top"><span class="step">${String(i + 1).padStart(2, '0')}</span><span class="role ${m.rolle}">${h(m.rolleText)}</span></div>
+      <h2>${h(m.name)}</h2><div class="ver">${m.datei ? 'Version ' + h(m.version) : h(m.version)}</div><p>${h(m.text)}</p>
+      <ul>${m.punkte.map(p => `<li>${h(p)}</li>`).join('')}</ul>
+      <div class="out">${m.ergebnis ? `Ergebnis: <code>${h(m.ergebnis[0])}</code>${h(m.ergebnis[1])}` : '&nbsp;'}</div>
+      <span class="open">${m.datei ? (darf ? 'Öffnen →' : 'keine Berechtigung') : 'folgt'}</span></${tag}>`;
+    return karte + (i < alle.length - 1 ? `<div class="arrow"><span class="file">${h(m.ergebnis ? m.ergebnis[0] : '')}</span>${pfeil}</div>` : '');
+  }).join('');
+  const rest = (u.codes || []).filter(c => !c.verwendet).length;
+  const offen = u.admin ? DB.benutzer.filter(x => x.status === 'wartet').length : 0;
+  seite('Module', (rest <= 2 && u.totp ? `<div class="meldung info">Nur noch ${rest} Wiederherstellungscode${rest === 1 ? '' : 's'} übrig. <a href="#konto">Neue erzeugen</a></div>` : '')
+    + (offen ? `<div class="meldung info">${offen} Zugangsantrag${offen === 1 ? '' : 'e'} wartet auf Freischaltung. <a href="#admin">Zur Administration</a></div>` : '')
+    + `<section class="intro"><div class="kicker">Leistungsverzeichnis · Bautagebuch · Abrechnung</div><h1>Vom geplanten LV zur <em>fertigen Abrechnung</em>.</h1>
+    <p>Angemeldet als <b>${h(u.name)}</b>${u.firma ? ' (' + h(u.firma) + ')' : ''}. Vier Module, ein gemeinsamer Ordner – jedes Modul übergibt seine Daten als Datei an das nächste.</p></section>
+    <section><div class="flow">${karten}</div></section>
+    <section class="notes"><div class="note"><h3>Browser</h3>Am besten <b>Chrome</b> oder <b>Edge</b>. Nur dort können die Module direkt in den Projektordner schreiben.</div>
+    <div class="note"><h3>Ordner</h3><pre>lv-viewer / lv-digbtb / lv-abrechner / lv-gutschrift
+lib\\      Bibliotheken, Schriften
+daten\\    benutzer.js, firmendaten.js, nummernkreise.json,
+          gutschrift-firmendaten.js, gutschrift-nummernkreise.json
+Projekte\\&lt;Projekt&gt;\\  .onlv .xml .dbtb Anlagen\\</pre></div>
+    <div class="note"><h3>Anmeldung</h3>Nach ${LVZ.LEERLAUF_MIN} Minuten ohne Arbeit in den Modulen ist eine neue Anmeldung nötig. Konto und Passwort unter <a href="#konto">Konto</a>.</div></section>`, { breit: true });
+}
+
+function v_konto(u, fehler, ok) {
+  const gr = (u.gruppen || []).map(id => (DB.gruppen.find(g => g.id === id) || {}).name).filter(Boolean);
+  const mod = LVZ.moduleVon(DB, u).map(k => LVZ.MODULE[k].name);
+  seite('Mein Konto', `<dl class="daten"><dt>Name</dt><dd>${h(u.name)}</dd><dt>E-Mail</dt><dd>${h(u.email)}</dd><dt>Firma</dt><dd>${h(u.firma || '–')}</dd>
+    <dt>Gruppen</dt><dd>${h(gr.length ? gr.join(', ') : (u.admin ? 'Administrator' : '–'))}</dd><dt>Module</dt><dd>${h(mod.join(', ') || 'keine')}</dd>
+    <dt>Wiederherstellungscodes</dt><dd>${(u.codes || []).filter(c => !c.verwendet).length} von 10 übrig</dd></dl>
+    <h2>Passwort ändern</h2><form data-f="passwort" class="form"><input type="hidden" name="email" value="${h(u.email)}" autocomplete="username">
+    ${feld('alt', 'Bisheriges Passwort', 'password', '', 'required autocomplete="current-password"')}${feld('passwort', 'Neues Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}
+    ${feld('passwort2', 'Neues Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}${codeFeld()}${knopf('Passwort ändern')}</form>
+    <h2>Neue Wiederherstellungscodes</h2><p class="klein">Erzeugt 10 neue Codes; die bisherigen werden ungültig.</p>
+    <form data-f="codesneu" class="form">${feld('alt2', 'Passwort', 'password', '', 'required autocomplete="current-password"')}${knopf('Neue Codes erzeugen', '')}</form>
+    <p class="klein">Neues Handy? Bitte den Administrator, den Zugang zurückzusetzen.</p>`, { fehler, ok });
+}
+
+// ═══ Administration ══════════════════════════════════════════
+function v_admin(a, tab, fehler, ok) {
+  const n = DB.benutzer.filter(x => x.status === 'wartet').length;
+  const tabs = { benutzer: 'Benutzer', gruppen: 'Gruppen und Rechte', protokoll: 'Protokoll', impressum: 'Impressum' };
+  const nav = '<nav class="tabs" aria-label="Administration">' + Object.entries(tabs).map(([k, v]) => `<a href="#admin?t=${k}"${tab === k ? ' class="aktiv"' : ''}>${h(v)}${k === 'benutzer' && n ? ` <span class="zahl">${n}</span>` : ''}</a>`).join('') + '</nav>';
+  const inhalt = tab === 'gruppen' ? a_gruppen() : tab === 'protokoll' ? a_protokoll() : tab === 'impressum' ? a_impressum() : a_benutzer(a);
+  const offen = tab !== 'impressum' && betreiberOffen().length ? '<div class="meldung fehler">⚠ Impressum und Datenschutzerklärung sind noch nicht vollständig: <a href="#admin?t=impressum">Betreiberdaten eintragen</a>.</div>' : '';
+  seite('Administration', `<h1 class="seiten-titel">Administration</h1>${offen}${nav}${inhalt}`, { breit: true, fehler, ok });
+}
+function a_impressum() {
+  const b = betreiber();
+  return `<p class="klein">Diese Angaben erscheinen im <a href="#impressum">Impressum</a>, in der <a href="#datenschutz">Datenschutzerklärung</a> und in den <a href="#nutzung">Nutzungsbedingungen</a>. Pflicht sind Name, Anschrift, E-Mail und Gerichtsstand. UID-Nummer, Firmenbuch, Kammer und Gewerbebehörde nur angeben, wenn vorhanden – leere Felder erscheinen nicht. Gespeichert in <b>daten\\benutzer.js</b>.</p>
+    <form data-f="betreiber" class="form bz" style="max-width:640px">` + window.BETREIBER_FELDER.map(([k, l]) => `<label class="feld"><span>${h(l)}</span>${k.startsWith('gegenstand') ? `<textarea name="b_${k}" rows="2">${h(b[k])}</textarea>` : `<input name="b_${k}" value="${h(b[k])}">`}</label>`).join('')
+    + `${knopf('Speichern')}</form><p class="klein">Die Texte sind eine sorgfältige Vorlage, ersetzen aber keine Rechtsberatung. Bitte vor dem Einsatz prüfen lassen, z. B. über die Wirtschaftskammer.</p><div style="height:40px"></div>`;
+}
+function a_benutzer(a) {
+  const ord = { wartet: 0, aktiv: 1, gesperrt: 2 };
+  const liste = DB.benutzer.slice().sort((x, y) => (ord[x.status] - ord[y.status]) || x.name.localeCompare(y.name, 'de'));
+  return '<p class="klein">Neue Anträge stehen oben. Beim Freischalten die Gruppen anhaken – sie bestimmen, welche Module der Benutzer öffnen darf. Administratoren dürfen immer alle Module öffnen.</p><div class="benutzerliste">'
+    + liste.map(u => {
+      const selbst = u.id === a.id;
+      const chips = DB.gruppen.map(g => `<label class="chip"><input type="checkbox" name="gruppen" value="${h(g.id)}"${(u.gruppen || []).includes(g.id) ? ' checked' : ''}> <span data-i18n="nein">${h(g.name)}</span></label>`).join('')
+        + `<label class="chip admin"><input type="checkbox" name="admin" value="1"${u.admin ? ' checked' : ''}${selbst ? ' disabled' : ''}> Administrator</label>`;
+      const info = ['beantragt ' + h(String(u.erstellt || '').slice(0, 10))];
+      if (u.letzte_anmeldung) info.push('zuletzt angemeldet ' + h(new Date(u.letzte_anmeldung).toLocaleString('de-AT')));
+      info.push(u.totp ? 'Authenticator eingerichtet' : (u.pw_wechsel ? 'Zugang zurückgesetzt – neues Passwort ausstehend' : 'Authenticator noch nicht eingerichtet'));
+      if ((u.gesperrt_bis || 0) > Date.now()) info.push(`<span class="rot">nach Fehlversuchen gesperrt bis ${new Date(u.gesperrt_bis).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })}</span>`);
+      const k = [];
+      if (u.status === 'wartet') k.push(knopf('Freischalten', 'primaer klein', 'name="aktion" value="freischalten"'));
+      else k.push(knopf('Rechte speichern', 'klein', 'name="aktion" value="speichern"'));
+      if (u.status === 'gesperrt') k.push(knopf('Entsperren', 'klein', 'name="aktion" value="entsperren"'));
+      else if (!selbst && u.status === 'aktiv') k.push(knopf('Sperren', 'klein', `name="aktion" value="sperren" data-bestaetigen="${h(u.name)} sperren? Der Benutzer kann die Module nicht mehr starten."`));
+      if (!selbst && u.status !== 'wartet') k.push(knopf('Zugang zurücksetzen', 'klein', `name="aktion" value="zuruecksetzen" data-bestaetigen="Zugang von ${h(u.name)} zurücksetzen? Er bekommt ein vorläufiges Passwort und richtet den Authenticator neu ein."`));
+      if (!selbst) k.push(knopf('Löschen', 'klein gefahr', `name="aktion" value="loeschen" data-bestaetigen="${h(u.name)} endgültig löschen?"`));
+      const mods = LVZ.moduleVon(DB, u).map(m => LVZ.MODULE[m].name);
+      return `<form data-f="admin_benutzer" class="bz bz-${h(u.status)}"><input type="hidden" name="id" value="${h(u.id)}">
+        <div class="bz-kopf"><div><b>${h(u.name)}</b>${selbst ? ' <span class="klein">(du)</span>' : ''}<div class="klein">${h(u.email)}${u.firma ? ' · ' + h(u.firma) : ''}</div></div>
+        <span class="status s-${h(u.status)}">${h(STATUS_TEXT[u.status] || u.status)}</span></div>
+        <div class="bz-gruppen">${chips}</div>
+        <div class="bz-fuss"><span class="klein">${info.join(' · ')}<br>Module: <b>${h(mods.join(', ') || 'keine')}</b></span><span class="knopfzeile">${k.join('')}</span></div></form>`;
+    }).join('') + '</div>';
+}
+function a_gruppen() {
+  const modCheck = hat => Object.entries(LVZ.MODULE).map(([k, m]) => `<label class="chip"><input type="checkbox" name="module" value="${k}"${(hat || []).includes(k) ? ' checked' : ''}> ${h(m.name)}</label>`).join('');
+  return '<p class="klein">Eine Gruppe legt fest, welche Module ihre Mitglieder öffnen dürfen. Ein Benutzer kann in mehreren Gruppen sein.</p>'
+    + DB.gruppen.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(g => {
+      const n = DB.benutzer.filter(u => (u.gruppen || []).includes(g.id)).length;
+      return `<form data-f="admin_gruppe" class="bz"><input type="hidden" name="id" value="${h(g.id)}">
+        <div class="gz"><input name="name" value="${h(g.name)}" required aria-label="Gruppenname" class="gz-name"><input name="beschreibung" value="${h(g.beschreibung || '')}" placeholder="Beschreibung" aria-label="Beschreibung"></div>
+        <div class="bz-gruppen">${modCheck(g.module)}</div>
+        <div class="bz-fuss"><span class="klein">${n} Mitglied${n === 1 ? '' : 'er'}</span><span class="knopfzeile">${knopf('Speichern', 'klein', 'name="aktion" value="speichern"')}${knopf('Löschen', 'klein gefahr', `name="aktion" value="loeschen" data-bestaetigen="Gruppe „${h(g.name)}“ löschen?"`)}</span></div></form>`;
+    }).join('')
+    + `<form data-f="admin_gruppe" class="bz neu"><div class="gz"><input name="name" placeholder="Neue Gruppe" required aria-label="Name der neuen Gruppe" class="gz-name"><input name="beschreibung" placeholder="Beschreibung" aria-label="Beschreibung"></div>
+      <div class="bz-gruppen">${modCheck([])}</div><div class="bz-fuss"><span></span><span class="knopfzeile">${knopf('＋ Gruppe anlegen', 'primaer klein', 'name="aktion" value="neu"')}</span></div></form>`;
+}
+function a_protokoll() {
+  const rows = (DB.protokoll || []).slice(-300).reverse();
+  return `<p class="klein">Die letzten 300 Ereignisse. Anmeldungen und Fehlversuche werden nur eingetragen, wenn der Browser in dem Moment ohne Rückfrage in den Programmordner schreiben darf.</p>
+    <div class="tab-wrap"><table class="protokoll"><thead><tr><th>Zeit</th><th>Ereignis</th><th>Benutzer</th><th>Details</th></tr></thead><tbody>`
+    + rows.map(r => `<tr class="${/fehler|sperre/.test(r.ereignis) ? 'rot' : ''}"><td>${h(new Date(r.zeit).toLocaleString('de-AT'))}</td><td>${h(r.ereignis)}</td><td>${h(r.email)}</td><td>${h(r.details)}</td></tr>`).join('')
+    + '</tbody></table></div>';
+}
+
+// ═══ Formulare ═══════════════════════════════════════════════
+const wert = (f, n) => (f.elements[n] ? String(f.elements[n].value || '') : '');
+async function codesErzeugen(geheimnis) {
+  const codes = LVZ.codesNeu(), recs = [];
+  for (const c of codes) { const { rec, key } = await LVZ.geheimNeu(c, LVZ.ITER_CODE); recs.push({ rec, geheimnis: await LVZ.verschluesseln(key, geheimnis), verwendet: null }); }
+  return { codes, recs };
+}
+// Wiederherstellungscode prüfen → { index, key } oder null
+async function codeFinden(u, code) {
+  const c = LVZ.codeNormal(code); if (!c) return null;
+  for (let i = 0; i < (u.codes || []).length; i++) {
+    const r = u.codes[i]; if (r.verwendet) continue;
+    const key = await LVZ.geheimPruefen(c, r.rec);
+    if (key) return { index: i, key };
+  }
+  return null;
+}
+async function anmeldenAbschliessen(u, hinweis, navigieren = true) {
+  await LVZ.sitzungNeu(DB, u);
+  fehlLoeschen(u.email);
+  Z.vor = null;
+  await nebenbei(db => { const x = benutzerVon(db, u.id); if (x) { x.letzte_anmeldung = jetztIso(); x.fehlversuche = 0; x.gesperrt_bis = 0; proto(db, 'anmeldung', x); } });
+  if (!navigieren) return;
+  const weiter = Z.weiter; Z.weiter = '';
+  const m = weiter && MODULE.find(x => x.datei === weiter);
+  if (m && LVZ.moduleVon(DB, benutzerVon(DB, u.id)).includes(m.k)) { location.href = m.datei; return; }
+  if (hinweis) Z.meldung = hinweis;
+  go('start');
+}
+
+const FORMS = {
+  async einrichtung(f) {
+    const name = wert(f, 'name').trim(), email = wert(f, 'email').trim(), pw = wert(f, 'passwort');
+    let e = name.length < 3 ? 'Bitte den Namen angeben.' : (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Bitte eine gültige E-Mail-Adresse angeben.' : pwFehler(pw, wert(f, 'passwort2'), email));
+    if (e) { Z.letzterFehler = h(e); return route(); }
+    const hd = await ordner(true);
+    if (await dateiLesen(hd)) throw new Error(`In „${hd.name}“ gibt es schon daten\\benutzer.js. Bitte die Seite neu laden.`);
+    const { rec } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
+    const g = (n, b, m) => ({ id: uuid(), name: n, beschreibung: b, module: m });
+    const db = { version: 1, id: uuid(), schluessel: LVZ.b64(LVZ.zufall(32)), erstellt: jetztIso(),
+      gruppen: [g('Auftraggeber', 'Planung beim Auftraggeber', ['viewer']), g('Baustelle', 'Bautagebuch auf der Baustelle', ['digbtb']),
+                g('Abrechnung', 'Bautagebuch und Abrechnung', ['digbtb', 'abrechner']), g('Gutschrift', 'Prüfung und Gutschrift beim Auftraggeber', ['viewer', 'gutschrift']), g('Alle Module', 'Zugriff auf alle Module', ['viewer', 'digbtb', 'abrechner', 'gutschrift'])],
+      benutzer: [{ id: uuid(), email, name, firma: '', pw: rec, status: 'aktiv', admin: true, gruppen: [], sv: 1, totp: null, codes: [], erstellt: jetztIso(), freigeschaltet: jetztIso() }],
+      protokoll: [] };
+    proto(db, 'einrichtung', db.benutzer[0]);
+    await dateiSchreiben(hd, db);
+    DB = window.LV_ZUGANG = db;
+    Z.email = email;
+    Z.meldung = 'Administrator angelegt. Jetzt anmelden und den Microsoft Authenticator einrichten.';
+    go('anmelden');
+  },
+  async anmelden(f) {
+    const email = wert(f, 'email').trim(), pw = wert(f, 'passwort');
+    await dbNeuLaden();
+    Z.email = email;
+    const u = DB.benutzer.find(x => norm(x.email) === norm(email));
+    const bis = gesperrtBis(email, u);
+    if (bis > Date.now()) { Z.letzterFehler = `Zu viele Fehlversuche – Anmeldung erst ab ${new Date(bis).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })} Uhr wieder möglich.`; return route(); }
+    const key = u ? await LVZ.geheimPruefen(pw, u.pw) : (await LVZ.geheimNeu(pw, LVZ.ITER_PW), null);
+    if (!key) { fehlversuch(email, u); Z.letzterFehler = 'E-Mail-Adresse oder Passwort ist falsch.'; return route(); }
+    if (u.status === 'wartet') {
+      const an = admins().map(a => a.email);
+      Z.letzterFehler = 'Dein Zugang wartet noch auf die Freischaltung durch den Administrator.' + (an.length ? ` <a href="${h(mailto(an, 'LV-Module: Zugang freischalten', `Hallo,\n\nbitte meinen Zugang zu den LV-Modulen freischalten.\n\nName: ${u.name}\nE-Mail: ${u.email}\n\nDanke`))}">Administrator verständigen</a>` : '');
+      return route();
+    }
+    if (u.status === 'gesperrt') { Z.letzterFehler = 'Dein Zugang ist gesperrt. Bitte wende dich an den Administrator.'; return route(); }
+    Z.vor = { uid: u.id, key, zeit: Date.now() };
+    go(u.pw_wechsel ? 'neuespw' : (u.totp ? 'code' : 'einrichten2fa'));
+  },
+  async code(f) {
+    const u = vorBenutzer(); if (!u) return;
+    const code = wert(f, 'code');
+    const geheimnis = await LVZ.entschluesseln(Z.vor.key, u.totp.geheimnis);
+    let letzter = Math.max(u.totp.schritt || 0, +(localStorage.getItem('lvZugangSchritt_' + u.id) || 0));
+    const s = geheimnis ? await LVZ.totpPruefen(geheimnis, code, letzter) : null;
+    if (s !== null) {
+      try { localStorage.setItem('lvZugangSchritt_' + u.id, String(s)); } catch (e) { /* ohne Speicher */ }
+      await nebenbei(db => { const x = benutzerVon(db, u.id); if (x && x.totp) x.totp.schritt = Math.max(x.totp.schritt || 0, s); });
+      return anmeldenAbschliessen(u);
+    }
+    const t = await codeFinden(u, code);
+    if (t) {
+      await dbAendern(db => { const x = benutzerVon(db, u.id); x.codes[t.index].verwendet = jetztIso(); proto(db, 'wiederherstellungscode', x); });
+      const rest = benutzerVon(DB, u.id).codes.filter(c => !c.verwendet).length;
+      return anmeldenAbschliessen(benutzerVon(DB, u.id), `Angemeldet mit einem Wiederherstellungscode. Noch ${rest} übrig.`);
+    }
+    fehlversuch(u.email, u);
+    Z.letzterFehler = 'Der Code ist falsch oder abgelaufen. Bitte den aktuellen Code eingeben.';
+    route();
+  },
+  async einrichten2fa(f) {
+    const u = vorBenutzer(); if (!u) return;
+    const g = Z.vor.geheimnis;
+    const s = await LVZ.totpPruefen(g, wert(f, 'code'), 0);
+    if (s === null) { Z.letzterFehler = 'Der Code passt nicht. Prüfe, ob die Uhrzeit am Handy stimmt, und gib den aktuellen Code ein.'; return route(); }
+    const { codes, recs } = await codesErzeugen(g);
+    const totp = { geheimnis: await LVZ.verschluesseln(Z.vor.key, g), schritt: s, eingerichtet: jetztIso() };
+    await dbAendern(db => { const x = benutzerVon(db, u.id); x.totp = totp; x.codes = recs; proto(db, '2fa_eingerichtet', x); });
+    try { localStorage.setItem('lvZugangSchritt_' + u.id, String(s)); } catch (e) { /* ohne Speicher */ }
+    Z.neueCodes = { codes, email: u.email };
+    await anmeldenAbschliessen(benutzerVon(DB, u.id), '', false);
+    go('codes');
+  },
+  async neuespw(f) {
+    const u = vorBenutzer(); if (!u) return;
+    const pw = wert(f, 'passwort'); const e = pwFehler(pw, wert(f, 'passwort2'), u.email);
+    if (e) { Z.letzterFehler = h(e); return route(); }
+    const { rec, key } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
+    await dbAendern(db => { const x = benutzerVon(db, u.id); x.pw = rec; x.pw_wechsel = false; x.sv = (x.sv || 1) + 1; x.pw_geaendert = jetztIso(); proto(db, 'passwort_neu', x); });
+    Z.vor.key = key; Z.vor.zeit = Date.now();
+    go('einrichten2fa');
+  },
+  async betreiber(f) {
+    const neu = {};
+    window.BETREIBER_FELDER.forEach(([k]) => { neu[k] = String((f.querySelector(`[name="b_${k}"]`) || {}).value || '').trim().slice(0, 300); });
+    const a = (await LVZ.sitzungPruefen(DB)).u;
+    await dbAendern(db => { db.betreiber = neu; proto(db, 'admin_impressum', a, 'Betreiberdaten gespeichert'); });
+    const o = betreiberOffen();
+    v_admin(a, 'impressum', o.length ? 'Noch offen: ' + h(o.join(', ')) : '', o.length ? 'Gespeichert.' : 'Betreiberdaten gespeichert – Impressum, Datenschutzerklärung und Nutzungsbedingungen sind vollständig.');
+  },
+  async registrieren(f) {
+    await dbNeuLaden();
+    const d = { name: wert(f, 'name').trim(), firma: wert(f, 'firma').trim(), email: wert(f, 'email').trim() };
+    Z.reg = d;
+    const pw = wert(f, 'passwort');
+    let e = d.name.length < 3 ? 'Bitte den vollständigen Namen angeben.' : (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? 'Bitte eine gültige E-Mail-Adresse angeben.' : pwFehler(pw, wert(f, 'passwort2'), d.email));
+    if (!e && DB.benutzer.some(x => norm(x.email) === norm(d.email))) e = 'Für diese E-Mail-Adresse gibt es schon einen Zugang. Passwort vergessen? Mit einem Wiederherstellungscode selbst zurücksetzen.';
+    if (e) { Z.letzterFehler = h(e); return route(); }
+    const { rec } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
+    await dbAendern(db => {
+      if (db.benutzer.some(x => norm(x.email) === norm(d.email))) throw new Error('Für diese E-Mail-Adresse gibt es schon einen Zugang.');
+      const u = { id: uuid(), email: d.email, name: d.name.slice(0, 100), firma: d.firma.slice(0, 100), pw: rec, status: 'wartet', admin: false, gruppen: [], sv: 1, totp: null, codes: [], erstellt: jetztIso() };
+      db.benutzer.push(u); proto(db, 'registrierung', u, `Nutzungsbedingungen und Datenschutzerklärung (Stand ${window.RECHT_STAND || ''}) akzeptiert`);
+    });
+    Z.reg = null;
+    const an = admins().map(a => a.email);
+    seite('Antrag gespeichert', `<p>Dein Antrag ist gespeichert. Der Administrator sieht ihn beim nächsten Öffnen der Administration.</p>
+      ${an.length ? `<p><a class="knopf primaer" href="${h(mailto(an, 'LV-Module: neuer Zugangsantrag', `Hallo,\n\nich habe einen Zugang zu den LV-Modulen beantragt. Bitte freischalten.\n\nName:   ${d.name}\nFirma:  ${d.firma}\nE-Mail: ${d.email}\n\nDanke`))}">✉ Administrator per E-Mail verständigen</a></p>` : ''}
+      <p class="klein">Nach der Freischaltung meldest du dich hier an und richtest den Microsoft Authenticator ein.</p><div class="links"><a href="#anmelden">Zur Anmeldung</a></div>`);
+  },
+  async vergessen(f) {
+    await dbNeuLaden();
+    const email = wert(f, 'email').trim(), pw = wert(f, 'passwort');
+    Z.email = email;
+    const u = DB.benutzer.find(x => norm(x.email) === norm(email));
+    const bis = gesperrtBis(email, u);
+    if (bis > Date.now()) { Z.letzterFehler = 'Zu viele Fehlversuche. Bitte später erneut versuchen.'; return route(); }
+    const e = pwFehler(pw, wert(f, 'passwort2'), email);
+    if (e) { Z.letzterFehler = h(e); return route(); }
+    const t = u && u.status === 'aktiv' && u.totp ? await codeFinden(u, wert(f, 'code')) : null;
+    if (!t) { fehlversuch(email, u); Z.letzterFehler = 'E-Mail-Adresse oder Wiederherstellungscode ist falsch (oder der Code wurde schon verwendet).'; return route(); }
+    const geheimnis = await LVZ.entschluesseln(t.key, u.codes[t.index].geheimnis);
+    if (!geheimnis) throw new Error('Der Authenticator-Schlüssel ließ sich nicht lesen. Bitte den Administrator den Zugang zurücksetzen lassen.');
+    const { rec, key } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
+    const neu = await LVZ.verschluesseln(key, geheimnis);
+    await dbAendern(db => { const x = benutzerVon(db, u.id); x.pw = rec; x.totp.geheimnis = neu; x.codes[t.index].verwendet = jetztIso(); x.sv = (x.sv || 1) + 1;
+      x.fehlversuche = 0; x.gesperrt_bis = 0; x.pw_geaendert = jetztIso(); proto(db, 'passwort_zurueckgesetzt', x, 'mit Wiederherstellungscode'); });
+    fehlLoeschen(email);
+    Z.meldung = 'Das neue Passwort ist gespeichert. Bitte jetzt anmelden (mit dem Code aus dem Authenticator).';
+    go('anmelden');
+  },
+  async passwort(f) {
+    const r = await LVZ.sitzungPruefen(DB); if (!r.ok) return go('anmelden');
+    const u = r.u;
+    const key = await LVZ.geheimPruefen(wert(f, 'alt'), u.pw);
+    if (!key) { fehlversuch(u.email, u); return v_konto(u, 'Das bisherige Passwort ist falsch.'); }
+    const pw = wert(f, 'passwort'); const e = pwFehler(pw, wert(f, 'passwort2'), u.email);
+    if (e) return v_konto(u, h(e));
+    const geheimnis = await LVZ.entschluesseln(key, u.totp.geheimnis);
+    const s = geheimnis ? await LVZ.totpPruefen(geheimnis, wert(f, 'code'), Math.max(u.totp.schritt || 0, +(localStorage.getItem('lvZugangSchritt_' + u.id) || 0))) : null;
+    if (s === null) { fehlversuch(u.email, u); return v_konto(u, 'Der Code aus dem Authenticator ist falsch.'); }
+    const n = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
+    const neu = await LVZ.verschluesseln(n.key, geheimnis);
+    await dbAendern(db => { const x = benutzerVon(db, u.id); x.pw = n.rec; x.totp.geheimnis = neu; x.totp.schritt = s; x.sv = (x.sv || 1) + 1; x.pw_geaendert = jetztIso(); proto(db, 'passwort_geaendert', x); });
+    try { localStorage.setItem('lvZugangSchritt_' + u.id, String(s)); } catch (e2) { /* ohne Speicher */ }
+    await LVZ.sitzungNeu(DB, benutzerVon(DB, u.id));
+    v_konto(benutzerVon(DB, u.id), '', 'Das Passwort wurde geändert. Andere Anmeldungen (z. B. in anderen Browsern) sind damit beendet.');
+  },
+  async codesneu(f) {
+    const r = await LVZ.sitzungPruefen(DB); if (!r.ok) return go('anmelden');
+    const u = r.u;
+    const key = await LVZ.geheimPruefen(wert(f, 'alt2'), u.pw);
+    if (!key) { fehlversuch(u.email, u); return v_konto(u, 'Das Passwort ist falsch.'); }
+    const geheimnis = await LVZ.entschluesseln(key, u.totp.geheimnis);
+    const { codes, recs } = await codesErzeugen(geheimnis);
+    await dbAendern(db => { const x = benutzerVon(db, u.id); x.codes = recs; proto(db, 'codes_neu', x); });
+    Z.neueCodes = { codes, email: u.email };
+    go('codes');
+  },
+  async admin_benutzer(f, aktion) {
+    const r = await LVZ.sitzungPruefen(DB); if (!r.ok || !r.u.admin) return go('anmelden');
+    const a = r.u, id = wert(f, 'id');
+    const gruppen = Array.from(f.querySelectorAll('input[name=gruppen]:checked')).map(i => i.value);
+    const admin = !!f.querySelector('input[name=admin]:checked') || id === a.id;
+    let ok = '', vorl = '';
+    await dbAendern(db => {
+      const u = benutzerVon(db, id); if (!u) throw new Error('Benutzer nicht gefunden.');
+      const selbst = u.id === a.id;
+      const andereAdmins = db.benutzer.filter(x => x.admin && x.status === 'aktiv' && x.id !== u.id).length;
+      const pa = (e) => proto(db, 'admin_' + e, benutzerVon(db, a.id), u.email);
+      if (aktion === 'speichern') { u.gruppen = gruppen; u.admin = admin; pa('rechte'); ok = `Rechte von ${h(u.name)} gespeichert.`; }
+      else if (aktion === 'freischalten') {
+        u.gruppen = gruppen; u.admin = admin; u.status = 'aktiv'; u.freigeschaltet = jetztIso(); u.freigeschaltet_von = a.email; pa('freigeschaltet');
+        const mods = LVZ.moduleVon(db, u).map(k => LVZ.MODULE[k].name);
+        ok = `${h(u.name)} ist freigeschaltet. <a href="${h(mailto([u.email], 'LV-Module: Zugang freigeschaltet', `Hallo ${u.name},\n\ndein Zugang zu den LV-Modulen ist freigeschaltet.${mods.length ? '\nFreigegebene Module: ' + mods.join(', ') : ''}\n\nBei der ersten Anmeldung richtest du den Microsoft Authenticator am Handy ein – bitte die App vorher installieren.\n\nViele Grüße\n${a.name}`))}">✉ ${h(u.name)} per E-Mail verständigen</a>`;
+      }
+      else if (aktion === 'sperren') {
+        if (selbst) throw new Error('Du kannst dich nicht selbst sperren.');
+        if (u.admin && !andereAdmins) throw new Error('Der letzte Administrator kann nicht gesperrt werden.');
+        u.status = 'gesperrt'; u.sv = (u.sv || 1) + 1; pa('gesperrt'); ok = `${h(u.name)} ist gesperrt.`;
+      }
+      else if (aktion === 'entsperren') { u.status = 'aktiv'; u.fehlversuche = 0; u.gesperrt_bis = 0; pa('entsperrt'); ok = `${h(u.name)} ist wieder aktiv.`; }
+      else if (aktion === 'zuruecksetzen') {
+        if (selbst) throw new Error('Den eigenen Zugang bitte über „Konto“ ändern.');
+        vorl = Array.from(LVZ.zufall(9)).map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('').replace(/(.{3})(?=.)/g, '$1-');
+        return LVZ.geheimNeu(vorl, LVZ.ITER_PW).then(({ rec }) => {
+          u.pw = rec; u.pw_wechsel = true; u.totp = null; u.codes = []; u.sv = (u.sv || 1) + 1; u.fehlversuche = 0; u.gesperrt_bis = 0;
+          if (u.status === 'gesperrt') u.status = 'aktiv';
+          pa('zurueckgesetzt');
+          ok = `Zugang von ${h(u.name)} zurückgesetzt. Vorläufiges Passwort: <code style="font-size:15px">${h(vorl)}</code> – bitte persönlich oder telefonisch weitergeben. Bei der Anmeldung legt ${h(u.name)} ein eigenes Passwort fest und richtet den Authenticator neu ein.`;
+        });
+      }
+      else if (aktion === 'loeschen') {
+        if (selbst) throw new Error('Du kannst dich nicht selbst löschen.');
+        if (u.admin && !andereAdmins) throw new Error('Der letzte Administrator kann nicht gelöscht werden.');
+        db.benutzer = db.benutzer.filter(x => x.id !== u.id); pa('geloescht'); ok = `${h(u.name)} wurde gelöscht.`;
+      }
+    });
+    v_admin(benutzerVon(DB, a.id), 'benutzer', '', ok);
+  },
+  async admin_gruppe(f, aktion) {
+    const r = await LVZ.sitzungPruefen(DB); if (!r.ok || !r.u.admin) return go('anmelden');
+    const id = wert(f, 'id'), name = wert(f, 'name').trim(), beschreibung = wert(f, 'beschreibung').trim();
+    const module = Array.from(f.querySelectorAll('input[name=module]:checked')).map(i => i.value);
+    let ok = '';
+    await dbAendern(db => {
+      if (aktion === 'loeschen') { const g = db.gruppen.find(x => x.id === id); db.gruppen = db.gruppen.filter(x => x.id !== id); db.benutzer.forEach(u => { u.gruppen = (u.gruppen || []).filter(x => x !== id); }); proto(db, 'admin_gruppe', benutzerVon(db, r.u.id), 'gelöscht: ' + (g ? g.name : id)); ok = 'Gruppe gelöscht.'; return; }
+      if (!name) throw new Error('Bitte einen Gruppennamen angeben.');
+      if (db.gruppen.some(x => norm(x.name) === norm(name) && x.id !== id)) throw new Error('Eine Gruppe mit diesem Namen gibt es schon.');
+      if (aktion === 'neu') db.gruppen.push({ id: uuid(), name, beschreibung, module });
+      else { const g = db.gruppen.find(x => x.id === id); if (!g) throw new Error('Gruppe nicht gefunden.'); Object.assign(g, { name, beschreibung, module }); }
+      proto(db, 'admin_gruppe', benutzerVon(db, r.u.id), `${name}: ${module.join(',')}`);
+      ok = `Gruppe „${h(name)}“ gespeichert.`;
+    });
+    v_admin(benutzerVon(DB, r.u.id), 'gruppen', '', ok);
+  },
+};
+
+// Hell / Dunkel
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('lvStartTheme'); if (t) root.dataset.theme = t; } catch (e) { /* ohne Speicher */ }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const hell = root.dataset.theme ? root.dataset.theme === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+    root.dataset.theme = hell ? 'dark' : 'light';
+    try { localStorage.setItem('lvStartTheme', root.dataset.theme); } catch (e) { /* ohne Speicher */ }
+  });
+})();
+route();
+</script>
+<script src="lib/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Daten dieser Installation – nie ins Repository
+daten/*
+!daten/README.md
+# Sicherungen, Arbeitsdateien
+*.lvprj
+*.lvabr
+*.lvgs
+*.dbtb
+*.bak
