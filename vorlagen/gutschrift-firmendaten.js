@@ -12,14 +12,14 @@ window.FIRMENDATEN = {
   firmen: [
     {
       id: 'ag1',                                   // fix, nie ändern: Schlüssel für den Nummernkreis
-      bezeichnung: 'KNG Klagenfurt',               // Anzeige in der Auswahl
+      bezeichnung: 'Muster Netz Musterstadt',               // Anzeige in der Auswahl
       // Erkennung aus der ONLV (Block auftraggeber). Leere Felder werden nicht verglichen.
-      onlv: { name: 'KNG-Kärnten Netz GmbH', plz: '9020', strasse: 'Arnulfplatz 2' },
-      name: 'KNG-Kärnten Netz GmbH',
-      strasse: 'Arnulfplatz 2', plz: '9020', ort: 'Klagenfurt am Wörthersee', land: 'AUT',
-      telefon: '+43 50 525 0', email: 'abrechnung@example.at',
+      onlv: { name: 'Muster Netz GmbH', plz: '9999', strasse: 'Hauptplatz 1' },
+      name: 'Muster Netz GmbH',
+      strasse: 'Hauptplatz 1', plz: '9999', ort: 'Musterstadt', land: 'AUT',
+      telefon: '+43 1 000 00 00', email: 'abrechnung@muster-netz.example',
       uid: 'ATU00000000',
-      firmenbuch: 'FN 000000x', gericht: 'Landesgericht Klagenfurt',
+      firmenbuch: 'FN 000000x', gericht: 'Landesgericht Musterstadt',
       zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Gutschrift
       // {jahr} = 4-stelliges Jahr, {nr:5} = laufende Nummer, 5-stellig
       // empfohlen: '{lieferantennr}{standort}{jj}{nr:4}' → z. B. 400123KL260001 (Standort aus den LV-Einstellungen, jj = Jahr von „gültig ab“)

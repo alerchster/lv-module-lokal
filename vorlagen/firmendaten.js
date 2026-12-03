@@ -14,20 +14,20 @@ window.FIRMENDATEN = {
   firmen: [
     {
       id: 'standort1',                       // fix, nie ändern: Schlüssel für Nummernkreise
-      bezeichnung: 'Standort Laibach',       // Anzeige in der Auswahl
+      bezeichnung: 'Standort Musterstadt',       // Anzeige in der Auswahl
       // Erkennung aus der ONLV (Block bieter_auftragnehmer). Ein Feld, das
       // hier leer bleibt, wird beim Vergleich nicht berücksichtigt.
       onlv: { name: 'MUSTERFRAU Bau GmbH', plz: '1000', strasse: 'Tiefbauweg 123a' },
       // Rechnungsanschrift (maßgeblich für Rechnung und abrv)
       name: 'MUSTERFRAU Bau GmbH',
-      strasse: 'Tiefbauweg 123a', plz: '1000', ort: 'Lubljana', land: 'SLO',
-      telefon: '+43 50 123 300201', email: 'kaernten.tb@MUSTERFRAU.at',
+      strasse: 'Tiefbauweg 123a', plz: '1000', ort: 'Musterstadt', land: 'AUT',
+      telefon: '+43 1 000 00 00', email: 'tiefbau@musterfrau-bau.example',
       uid: 'ATU12345678',
       firmenbuch: 'FN 000000a', gericht: 'Landesgericht Musterstadt',
-      iban: 'AT611904300234573201', bic: 'BKAUATWW', bank: 'Musterbank AG',
+      iban: 'AT611904300234573201', bic: 'MUSTATW1', bank: 'Musterbank AG',
       zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Rechnung
       // Lieferantennummer beim jeweiligen Auftraggeber (Schlüssel = Name wie in der ONLV)
-      lieferantennr: { 'KNG-Kärnten Netz GmbH': '400123' },
+      lieferantennr: { 'Muster Netz GmbH': '400123' },
       // Nummernkreise: {jahr} = 4-stelliges Jahr, {nr:5} = laufende Nummer, 5-stellig
       nummernkreis: {
         rechnung:   { muster: '{jahr}-S1-{nr:5}',    jaehrlichNeu: true },
@@ -36,16 +36,16 @@ window.FIRMENDATEN = {
     },
     {
       id: 'standort2',
-      bezeichnung: 'Standort Klagenfurt',
-      onlv: { name: 'MUSTERFRAU Bau GmbH', plz: '9020', strasse: '' },
+      bezeichnung: 'Standort Musterdorf',
+      onlv: { name: 'MUSTERFRAU Bau GmbH', plz: '9999', strasse: '' },
       name: 'MUSTERFRAU Bau GmbH',
-      strasse: 'Musterstraße 1', plz: '9020', ort: 'Klagenfurt am Wörthersee', land: 'AUT',
+      strasse: 'Musterstraße 1', plz: '9999', ort: 'Musterstadt', land: 'AUT',
       telefon: '', email: '',
       uid: 'ATU12345678',
       firmenbuch: 'FN 000000a', gericht: 'Landesgericht Musterstadt',
-      iban: 'AT611904300234573201', bic: 'BKAUATWW', bank: 'Musterbank AG',
+      iban: 'AT611904300234573201', bic: 'MUSTATW1', bank: 'Musterbank AG',
       zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Rechnung
-      lieferantennr: { 'KNG-Kärnten Netz GmbH': '400124' },
+      lieferantennr: { 'Muster Netz GmbH': '400124' },
       nummernkreis: {
         rechnung:   { muster: '{jahr}-S2-{nr:5}',    jaehrlichNeu: true },
         abrechnung: { muster: 'AB-{jahr}-S2-{nr:5}', jaehrlichNeu: true }
@@ -55,6 +55,6 @@ window.FIRMENDATEN = {
 
   // Auftraggeber: Daten, die nicht in der ONLV stehen (Erkennung über den Namen)
   auftraggeber: [
-    { onlvName: 'KNG-Kärnten Netz GmbH', uid: 'ATU00000000' }
+    { onlvName: 'Muster Netz GmbH', uid: 'ATU00000000' }
   ]
 };

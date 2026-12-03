@@ -65,20 +65,20 @@ window.LICENSE = { holder: '', id: '', issued: '', validUntil: '', edition: 'ext
    Beispiel (auskommentiert):
    header: {
      left:     ['DEINE ENERGIE', 'IST UNSERE VERANTWORTUNG'],
-     right:    ['Kärnten', 'Netz'],
-     rightSub: 'EIN UNTERNEHMEN DER KELAG'
+     right:    ['Muster', 'Netz'],
+     rightSub: 'EIN UNTERNEHMEN DER MUSTER GRUPPE'
    },
    footerCols: [
-     ['KNG-Kärnten Netz GmbH','Arnulfplatz 2','9020 Klagenfurt am Wörthersee'],
-     ['FN 246961 d','Landesgericht Klagenfurt','UID-Nr.: ATU 57967588'],
-     ['IBAN: AT10 1200 0528 5205 0008','BIC/SWIFT: BKAUATWW','UniCredit Bank Austria AG']
+     ['Muster Netz GmbH','Hauptplatz 1','9999 Musterstadt'],
+     ['FN 999999 x','Landesgericht Musterstadt','UID-Nr.: ATU 00000000'],
+     ['IBAN: AT00 0000 0000 0000 0000','BIC/SWIFT: MUSTATWW','Musterbank AG']
    ]
    ─────────────────────────────────────────────────────────────────────── */
 window.BRANDING = {
   header: {
     left:     [],   // z.B. ['DEINE ENERGIE','IST UNSERE VERANTWORTUNG']
-    right:    [],   // z.B. ['Kärnten','Netz']
-    rightSub: ''    // z.B. 'EIN UNTERNEHMEN DER KELAG'
+    right:    [],   // z.B. ['Muster','Netz']
+    rightSub: ''    // z.B. 'EIN UNTERNEHMEN DER MUSTER GRUPPE'
   },
   footerCols: []    // z.B. drei Spalten mit je Textzeilen-Arrays
 };
@@ -2812,12 +2812,12 @@ body.lv-drop-aktiv::after { content: attr(data-lv-drop); position: fixed; inset:
           </div>
           <div class="ap-vp-header-grid">
             <div class="ap-vp-hf"><label>Projekt / Bezeichnung</label><input type="text" id="apVProj" placeholder=""></div>
-            <div class="ap-vp-hf"><label>Auftraggeber / Firma</label><input type="text" id="apVAG" placeholder="KNG Kärnten Netz GmbH"></div>
+            <div class="ap-vp-hf"><label>Auftraggeber / Firma</label><input type="text" id="apVAG" placeholder="Muster Netz GmbH"></div>
             <div class="ap-vp-hf"><label>Sachbearbeiter/in</label><input type="text" id="apVSB" placeholder="Name"></div>
             <div class="ap-vp-hf"><label>Datum Protokoll</label><input type="date" id="apVDat"></div>
           </div>
           <div class="ap-vp-textbox">
-            <textarea id="apVTextbox" rows="3" data-lv-vorgabe>Die nachfolgend angeführten Grundeigentümer bestätigen, dass nach Beendigung der Grabungsarbeiten für das oben angeführte Projekt der ordnungsgemäße Zustand ihrer Grundstücke durch die von der KNG Kärnten Netz GmbH beauftragte Baufirma wiederhergestellt wurde.</textarea>
+            <textarea id="apVTextbox" rows="3" data-lv-vorgabe>Die nachfolgend angeführten Grundeigentümer bestätigen, dass nach Beendigung der Grabungsarbeiten für das oben angeführte Projekt der ordnungsgemäße Zustand ihrer Grundstücke durch die vom Auftraggeber beauftragte Baufirma wiederhergestellt wurde.</textarea>
           </div>
           <div class="ap-vp-sig-row">
             <div class="ap-vp-sig-field" style="flex:0 0 auto"><label>für die Baufirma:</label><input type="text" id="apVBaufirma" placeholder="Firmenname" style="min-width:200px"></div>
@@ -3286,7 +3286,7 @@ body.lv-drop-aktiv::after { content: attr(data-lv-drop); position: fixed; inset:
         <div class="ap-mf full"><label>Name (Eigentümer / Firma) *</label><input type="text" id="apInpName" placeholder="Max Mustermann"></div>
         <div class="ap-mf full"><label>Adresse</label><input type="text" id="apInpAddr" placeholder="Musterstraße 1, 1010 Wien"></div>
         <div class="ap-mf full"><label>Parzelle(n) <small style="color:#6b6560">(kommagetrennt)</small></label><input type="text" id="apInpParc" placeholder="1044/20, 1044/46"></div>
-        <div class="ap-mf"><label>KG-Nummer(n) <small style="color:#6b6560">(kommagetrennt)</small></label><input type="text" id="apInpKG" placeholder="73122"></div>
+        <div class="ap-mf"><label>KG-Nummer(n) <small style="color:#6b6560">(kommagetrennt)</small></label><input type="text" id="apInpKG" placeholder="99901"></div>
         <div class="ap-mf"><label>Nutzung</label><input type="text" id="apInpNutz" placeholder="Wald, Acker"></div>
         <div class="ap-mf"><label>Status</label>
           <select id="apInpStatus">
@@ -3295,7 +3295,7 @@ body.lv-drop-aktiv::after { content: attr(data-lv-drop); position: fixed; inset:
             <option value="verweigert">Verweigert</option>
           </select>
         </div>
-        <div class="ap-mf"><label>Ort</label><input type="text" id="apInpOrt" placeholder="z.B. Klagenfurt"></div>
+        <div class="ap-mf"><label>Ort</label><input type="text" id="apInpOrt" placeholder="z.B. Musterstadt"></div>
         <div class="ap-mf"><label>Datum Abnahme</label><input type="date" id="apInpDatum"></div>
         <div class="ap-mf full"><label>Anmerkung</label><textarea id="apInpAnm" rows="3" placeholder="Optional…"></textarea></div>
       </div>
@@ -3389,7 +3389,7 @@ body.lv-drop-aktiv::after { content: attr(data-lv-drop); position: fixed; inset:
   <div class="prj-switch-modal">
     <h3 id="tplSaveTitle">Als Vorlage speichern</h3>
     <p>Die Deckblatt-Stammdaten (Sachbearbeiter, Auftragsaufteilung) werden als wiederverwendbare Vorlage im Projektordner abgelegt. Baulos, BM-Nr. und PE-Nr. werden bewusst nicht gespeichert.</p>
-    <input class="tpl-name-input" id="tplNameInput" type="text" placeholder="Name der Vorlage, z. B. „KNG Standard"" autocomplete="off">
+    <input class="tpl-name-input" id="tplNameInput" type="text" placeholder="Name der Vorlage, z. B. „Standard Netzbetreiber"" autocomplete="off">
     <div class="prj-switch-actions">
       <button class="prj-sw-btn prj-sw-cancel" onclick="closeVorlageSpeichern()">Abbrechen</button>
       <button class="prj-sw-btn prj-sw-save" onclick="confirmVorlageSpeichern()">Speichern</button>
@@ -9442,8 +9442,8 @@ function apRowByUid(uid) {
 // ── AP SAMPLE ──────────────────────────────────────
 function apLoadSample() {
   AP.rows = []; AP.uid = 1;
-  AP.rows.push(apMakeRow({ nr:'1', name:'Max Mustermann', addr:'Musterstraße 12, 9020 Klagenfurt', parcels:['1044/20'], kgs:['73122'], nutzung:['Wald'] }));
-  AP.rows.push(apMakeRow({ nr:'2', name:'Maria Huber', addr:'Hauptstraße 5, 9210 Pörtschach', parcels:['88/3'], kgs:['73145'], nutzung:['Wiese'] }));
+  AP.rows.push(apMakeRow({ nr:'1', name:'Max Mustermann', addr:'Musterstraße 12, 9999 Musterstadt', parcels:['1044/20'], kgs:['99901'], nutzung:['Wald'] }));
+  AP.rows.push(apMakeRow({ nr:'2', name:'Maria Huber', addr:'Hauptstraße 5, 9999 Musterdorf', parcels:['88/3'], kgs:['99902'], nutzung:['Wiese'] }));
   apRender();
   apToast('Beispieldaten geladen');
 }
@@ -13353,14 +13353,14 @@ window.exportKostenaufteilungCsv = exportKostenaufteilungCsv;
   document.addEventListener('DOMContentLoaded', function () { z(); new MutationObserver(z).observe(document.body, { attributes: true, attributeFilter: ['style'] }); });
 })();
 </script>
-<script src="lib/lv-sprache.js?v=68e7459ebb"></script>
+<script src="lib/lv-sprache.js?v=5845a0052f"></script>
 <script src="lib/lv-barrierefrei.js?v=f7d653fb2a"></script>
 <script>window.LV_AUSTAUSCH_MODUL = 'viewer';</script>
 <script src="lib/lv-austausch.js?v=27ffc80784"></script>
 <script>
 /* Ausgelagerte Programmteile (lib/lv-*.js) vorhanden und aktuell? */
 (function () {
-  var soll = {"lv-programmordner": "555334d4bc", "lv-einstellungen": "c9749c6637", "lv-sprache": "68e7459ebb", "lv-barrierefrei": "f7d653fb2a", "lv-austausch": "27ffc80784"}, ist = window.LV_LIB || {}, f = [];
+  var soll = {"lv-programmordner": "555334d4bc", "lv-einstellungen": "c9749c6637", "lv-sprache": "5845a0052f", "lv-barrierefrei": "f7d653fb2a", "lv-austausch": "27ffc80784"}, ist = window.LV_LIB || {}, f = [];
   for (var k in soll) if (ist[k] !== soll[k]) f.push('lib/' + k + '.js');
   if (!f.length) { try { sessionStorage.removeItem('lv-lib-heilung'); } catch (x) {} return; }
   console.error('[LV] Programmdateien fehlen oder sind veraltet:', f.join(', '), 'gefunden:', JSON.stringify(ist), 'erwartet:', JSON.stringify(soll));

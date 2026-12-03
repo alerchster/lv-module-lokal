@@ -65,20 +65,20 @@ window.LICENSE = { holder: '', id: '', issued: '', validUntil: '', edition: 'ext
    Beispiel (auskommentiert):
    header: {
      left:     ['DEINE ENERGIE', 'IST UNSERE VERANTWORTUNG'],
-     right:    ['Kärnten', 'Netz'],
-     rightSub: 'EIN UNTERNEHMEN DER KELAG'
+     right:    ['Muster', 'Netz'],
+     rightSub: 'EIN UNTERNEHMEN DER MUSTER GRUPPE'
    },
    footerCols: [
-     ['KNG-Kärnten Netz GmbH','Arnulfplatz 2','9020 Klagenfurt am Wörthersee'],
-     ['FN 246961 d','Landesgericht Klagenfurt','UID-Nr.: ATU 57967588'],
-     ['IBAN: AT10 1200 0528 5205 0008','BIC/SWIFT: BKAUATWW','UniCredit Bank Austria AG']
+     ['Muster Netz GmbH','Hauptplatz 1','9999 Musterstadt'],
+     ['FN 999999 x','Landesgericht Musterstadt','UID-Nr.: ATU 00000000'],
+     ['IBAN: AT00 0000 0000 0000 0000','BIC/SWIFT: MUSTATWW','Musterbank AG']
    ]
    ─────────────────────────────────────────────────────────────────────── */
 window.BRANDING = {
   header: {
     left:     [],   // z.B. ['DEINE ENERGIE','IST UNSERE VERANTWORTUNG']
-    right:    [],   // z.B. ['Kärnten','Netz']
-    rightSub: ''    // z.B. 'EIN UNTERNEHMEN DER KELAG'
+    right:    [],   // z.B. ['Muster','Netz']
+    rightSub: ''    // z.B. 'EIN UNTERNEHMEN DER MUSTER GRUPPE'
   },
   footerCols: []    // z.B. drei Spalten mit je Textzeilen-Arrays
 };
@@ -9971,7 +9971,7 @@ function opDeckblattFreigeben() {
   });
 }
 </script>
-<script src="lib/lv-sprache.js?v=68e7459ebb"></script>
+<script src="lib/lv-sprache.js?v=5845a0052f"></script>
 <script src="lib/lv-barrierefrei.js?v=f7d653fb2a"></script>
 <script>window.LV_AUSTAUSCH_MODUL = 'gutschrift';</script>
 <script src="lib/lv-austausch.js?v=27ffc80784"></script>
@@ -10193,7 +10193,7 @@ document.addEventListener('keydown', e => {
 <script>
 /* Ausgelagerte Programmteile (lib/lv-*.js) vorhanden und aktuell? */
 (function () {
-  var soll = {"lv-programmordner": "555334d4bc", "lv-einstellungen": "c9749c6637", "lv-sprache": "68e7459ebb", "lv-barrierefrei": "f7d653fb2a", "lv-austausch": "27ffc80784"}, ist = window.LV_LIB || {}, f = [];
+  var soll = {"lv-programmordner": "555334d4bc", "lv-einstellungen": "c9749c6637", "lv-sprache": "5845a0052f", "lv-barrierefrei": "f7d653fb2a", "lv-austausch": "27ffc80784"}, ist = window.LV_LIB || {}, f = [];
   for (var k in soll) if (ist[k] !== soll[k]) f.push('lib/' + k + '.js');
   if (!f.length) { try { sessionStorage.removeItem('lv-lib-heilung'); } catch (x) {} return; }
   console.error('[LV] Programmdateien fehlen oder sind veraltet:', f.join(', '), 'gefunden:', JSON.stringify(ist), 'erwartet:', JSON.stringify(soll));

@@ -1,5 +1,10 @@
 # Änderungen
 
+## Stand 03.12.2026 – Beispieltexte neutral
+
+- LV-Viewer, Abnahmeprotokoll: Vorgabetext nennt den Auftraggeber allgemein („vom Auftraggeber beauftragte Baufirma“); Beispielzeilen, Platzhalter und Branding-Beispiel mit Musterdaten.
+- Vorlagen (`vorlagen/`) mit den Musterdaten des Muster-LV.
+
 ## Stand 02.12.2026 (3) – Zuschlag Breite AS, Dokumentation mit Muster-LV
 
 - Admin-Bereich des LV-Viewers, Reiter **Asphalt, Schotter, Landwirtschaft**: zusätzlich **Zuschlag Breite AS** (Programmvorgabe 30 cm; Feld `zuschlagAS` im Block `oberflaechen`).

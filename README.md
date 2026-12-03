@@ -1,6 +1,6 @@
 # LV-Module – lokale Variante
 
-LV-Viewer 5.15.0 · LV-digBtb 1.14.0 · LV-digBtb mobil 1.4.0 · LV-Abrechner 1.15.0 · LV-Gutschrift 1.11.0 · Stand 02.12.2026
+LV-Viewer 5.15.0 · LV-digBtb 1.14.0 · LV-digBtb mobil 1.4.0 · LV-Abrechner 1.15.0 · LV-Gutschrift 1.11.0 · Stand 03.12.2026
 
 Die LV-Module (ÖNORM A2063) laufen ohne Server direkt aus diesem Ordner, mit Anmeldung über Passwort und Microsoft Authenticator.
 Start: `index.html` in Chrome oder Edge öffnen. Einrichtung und Abläufe: [ANLEITUNG-LOKAL.md](ANLEITUNG-LOKAL.md). Dateiformate: [docs/Dateiformate.md](docs/Dateiformate.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).
