@@ -20,7 +20,9 @@ window.FIRMENDATEN = {
       telefon: '+43 50 525 0', email: 'abrechnung@example.at',
       uid: 'ATU00000000',
       firmenbuch: 'FN 000000x', gericht: 'Landesgericht Klagenfurt',
+      zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Gutschrift
       // {jahr} = 4-stelliges Jahr, {nr:5} = laufende Nummer, 5-stellig
+      // empfohlen: '{lieferantennr}{standort}{jj}{nr:4}' → z. B. 400123KL260001 (Standort aus den LV-Einstellungen, jj = Jahr von „gültig ab“)
       nummernkreis: { gutschrift: { muster: 'GS-{jahr}-{nr:5}', jaehrlichNeu: true } },
     },
   ],

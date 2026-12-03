@@ -12,26 +12,26 @@
 <script src="lib/zugang.js"></script>
 <script src="lib/qrcode-1.4.4.js"></script>
 </head>
-<body>
+<body class="mit-hg">
 <header><div class="wrap kopf"><a class="brand" href="#start">LV·Module <span>· ÖNORM A2063 · lokal</span></a>
-  <div class="kopf-r"><nav class="menue" id="menue" aria-label="Menü"></nav><button class="theme-btn" type="button" data-lv-sprachwahl>EN</button><button class="theme-btn" id="themeBtn" type="button">Hell / Dunkel</button></div></div></header>
+  <div class="kopf-r"><nav class="menue" id="menue" aria-label="Menü"></nav><a class="theme-btn hilfe-btn" id="lvHilfeLink" href="docs/Bedienungsanleitung_LV-Module_Startseite-Verwaltung.pdf" target="lvHilfe" rel="noopener" title="Bedienungsanleitung öffnen (F1; Umschalt+F1: Technische Dokumentation)">Hilfe</a><button class="theme-btn" type="button" data-lv-sprachwahl>EN</button><button class="theme-btn" id="themeBtn" type="button">Hell / Dunkel</button></div></div></header>
 <main id="haupt" class="wrap schmal"></main>
-<footer><div class="wrap fuss"><span>© 2026 by Lerchster &amp; Claude.ai</span><span id="lizenz"></span><span class="recht-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#nutzung">Nutzungsbedingungen</a> · <a href="#barrierefreiheit">Barrierefreiheit</a></span><span id="stand"></span></div></footer>
+<footer><div class="wrap fuss"><span>© 2026 Ing. Anton Lerchster · <a href="#lizenz" title="GNU Affero General Public License, Version 3 oder später">AGPL-3.0</a></span><span id="lizenzdatei"></span><span class="recht-links"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#nutzung">Nutzungsbedingungen</a> · <a href="#lizenz">Lizenz</a> · <a href="#poc">Proof of Concept</a> · <a href="#barrierefreiheit">Barrierefreiheit</a></span><span id="stand"></span></div></footer>
 
 <script>
 'use strict';
 // ─── Module: bei einer neuen Version nur hier Dateiname und Version ändern ───
 const MODULE = [
-  { k: 'viewer', name: 'LV-Viewer', datei: 'lv-viewer_590.html', version: '5.9.0', rolle: 'ag', rolleText: 'Auftraggeber · Planung',
+  { k: 'viewer', name: 'LV-Viewer', datei: 'lv-viewer_5150.html', version: '5.15.0', rolle: 'ag', rolleText: 'Planung',
     text: 'Leistungsverzeichnis (ONLV) ansehen, Mengen planen und das Deckblatt ausfüllen.',
     punkte: ['Mengen und Kostenaufstellung', 'Deckblatt mit LAA-Aufteilung', 'Daten WFM: Excel, PDF, XML'], ergebnis: ['.xml', 'Mengen-XML'] },
-  { k: 'digbtb', name: 'LV-digBtb', datei: 'lv-digbtb_180.html', version: '1.8.0', rolle: 'an', rolleText: 'Auftragnehmer · Baustelle',
-    text: 'Digitales Bautagebuch: erbrachte Mengen je Teil-, Schluss- oder Gesamtrechnung bzw. -gutschrift erfassen.',
-    punkte: ['Soll aus der Mengen-XML', 'Anmerkung, Fotos und Beilagen je Position', 'Zur Abrechnung weiterleiten'], ergebnis: ['.dbtb', 'Bautagebuch'] },
-  { k: 'abrechner', name: 'LV-Abrechner', datei: 'lv-abrechner_180.html', version: '1.8.0', rolle: 'an', rolleText: 'Auftragnehmer · Abrechnung',
+  { k: 'digbtb', name: 'LV-digBtb', datei: 'lv-digbtb_1140.html', version: '1.14.0', rolle: 'an', rolleText: 'Baustelle',
+    text: 'Digitales Bautagebuch: erbrachte Mengen je Teil-, Schluss- oder Gesamtleistung erfassen – oder nur dokumentieren (Tagesberichte, Fotos).',
+    punkte: ['Soll aus der Mengen-XML', 'Tagesberichte und Einträge mit Fotos', 'Weiterleiten und Bestätigung durch den AG'], ergebnis: ['.dbtb', 'Bautagebuch'] },
+  { k: 'abrechner', name: 'LV-Abrechner', datei: 'lv-abrechner_1150.html', version: '1.15.0', rolle: 'an', rolleText: 'Abrechnung',
     text: 'Leistungen aus dem Bautagebuch abrechnen – Teilrechnungen je Leistung, Schlussrechnung abzüglich der Teilrechnungen.',
     punkte: ['Rechnung (PDF, XML) mit 20 % USt', 'oder Abrechnung .abrv im Gutschriftverfahren', 'Dokumentationspaket für den Auftraggeber'], ergebnis: ['.abrv', 'Rechnung'] },
-  { k: 'gutschrift', name: 'LV-Gutschrift', datei: 'lv-gutschrift_140.html', version: '1.4.0', rolle: 'ag', rolleText: 'Auftraggeber · Prüfung',
+  { k: 'gutschrift', name: 'LV-Gutschrift', datei: 'lv-gutschrift_1110.html', version: '1.11.0', rolle: 'ag', rolleText: 'Prüfung',
     text: 'Abrechnungen (.abrv) des Auftragnehmers prüfen und gutschreiben – mit den Preisen des Auftraggebers.',
     punkte: ['Prüfmengen mit Begründung', 'Teil-, Schluss- oder Gesamtgutschrift', 'PDF mit 20 % USt'], ergebnis: ['.pdf', 'Gutschrift'] },
 ];
@@ -48,7 +48,7 @@ const norm = s => String(s || '').trim().toLowerCase();
 document.getElementById('stand').textContent = MODULE.map(m => `${m.name} ${m.version}`).join(' · ');
 // ─── Lizenz aus daten/lizenz.js ───
 (function () {
-  const L = window.LICENSE, el = document.getElementById('lizenz');
+  const L = window.LICENSE, el = document.getElementById('lizenzdatei');
   if (!el) return;
   if (!L || (!L.holder && !L.id)) { el.textContent = 'keine Lizenzdatei (daten\\lizenz.js)'; return; }
   const ed = { light: 'Light', pro: 'Pro', extended: 'Extended' }[String(L.edition || 'extended').toLowerCase()] || 'Extended';
@@ -243,6 +243,47 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 
+// ═══ Hilfe (F1): Bedienungsanleitung „Startseite und Verwaltung“ beim Kapitel der aktuellen Ansicht ═══
+const HILFE_START = /*HILFE_START*/{"de":{"0":5,"1":5,"1.1":5,"1.2":5,"1.3":6,"2":6,"2.1":7,"2.2":7,"2.3":8,"2.4":9,"2.5":9,"2.6":9,"3":10,"3.1":10,"3.2":11,"4":12,"4.1":12,"4.2":12,"4.3":13,"4.4":13,"4.5":13,"5":14,"5.1":15,"5.2":15,"6":16,"6.1":16,"6.2":17,"6.3":18,"6.4":18,"7":19,"8":20,"8.1":20,"8.2":20,"8.3":20,"9":20,"9.1":21,"9.2":22,"9.3":23,"9.4":24,"9.5":24,"9.6":25,"10":25,"11":26,"A":26,"B":27},"en":{"0":5,"1":5,"1.1":5,"1.2":5,"1.3":6,"2":6,"2.1":7,"2.2":7,"2.3":7,"2.4":9,"2.5":9,"2.6":9,"3":10,"3.1":10,"3.2":11,"4":12,"4.1":12,"4.2":12,"4.3":13,"4.4":13,"4.5":13,"5":13,"5.1":15,"5.2":15,"6":16,"6.1":16,"6.2":17,"6.3":18,"6.4":18,"7":19,"8":20,"8.1":20,"8.2":20,"8.3":20,"9":20,"9.1":21,"9.2":22,"9.3":23,"9.4":24,"9.5":24,"9.6":25,"10":25,"11":26,"A":26,"B":27},"tpb_de":{"1":3,"1.1":3,"1.2":3,"1.3":3,"1.4":4,"2":4,"2.1":4,"2.2":4,"3":5,"3.1":5,"3.2":5,"4":6,"4.1":6,"4.2":6,"4.3":6,"4.4":6,"4.5":7,"4.6":7,"4.7":7,"4.8":8,"4.9":8,"5":8,"6":9,"6.1":9,"6.2":9,"6.3":10,"7":10,"8":10,"9":10,"9.1":10,"9.2":10,"9.3":11,"10":11},"tpb_en":{"1":3,"1.1":3,"1.2":3,"1.3":3,"1.4":4,"2":4,"2.1":4,"2.2":4,"3":5,"3.1":5,"3.2":5,"4":6,"4.1":6,"4.2":6,"4.3":6,"4.4":6,"4.5":7,"4.6":7,"4.7":7,"4.8":8,"4.9":8,"5":8,"6":9,"6.1":9,"6.2":9,"6.3":9,"7":10,"8":10,"9":10,"9.1":10,"9.2":10,"9.3":11,"10":11}};
+function hilfeKapitel() {
+  const { name, q } = hashTeile();
+  if (!DB) return '2.2';
+  const r = { anmelden: '3', code: '3', einrichten2fa: '2.3', codes: '2.4', neuespw: '9.1', registrieren: '5', vergessen: '8.2', konto: '7',
+    impressum: '10', datenschutz: '10', nutzung: '10', lizenz: '10', poc: '10', barrierefreiheit: '10' }[name];
+  if (r) return r;
+  if (name === 'admin') return { gruppen: '9.2', protokoll: '9.3', impressum: '9.4' }[q.get('t') || ''] || '9.1';
+  return LVZ.sitzungLesen() ? '4.5' : '3';
+}
+// Kapitel der Anleitung → Kapitel der Technischen Programmbeschreibung „Startseite und Verwaltung“ (Umschalt+F1)
+const TPB_START = [['9.5', '8'], ['9.4', '7'], ['9.3', '6.3'], ['10', '7'], ['9', '4.7'], ['8', '4.5'], ['7', '4.5'], ['6', '4.2'], ['5', '4.2'], ['4', '4.6'], ['3', '4.3'], ['2.3', '4.3'], ['2.4', '4.3'], ['2', '4.1']];
+function hilfeHref(tpb) {
+  // englische Oberfläche: englische Anleitung (gleiche Kapitelnummern), falls vorhanden
+  const spr = typeof window.lvSprache === 'function' && window.lvSprache() === 'en';
+  const voll = o => !!o && Object.keys(o).length > 0;
+  let k = hilfeKapitel(), n = 0;
+  if (tpb) {
+    const en = spr && voll(HILFE_START.tpb_en);
+    const S = (en ? HILFE_START.tpb_en : HILFE_START.tpb_de) || {};
+    const z = TPB_START.find(([a]) => k === a || k.startsWith(a + '.'));
+    k = z ? z[1] : '1';
+    for (; k && !n; k = k.includes('.') ? k.slice(0, k.lastIndexOf('.')) : '') n = S[k] || 0;
+    return 'docs/' + (en ? 'Technical-Description_LV-Module_Start-Page-Administration.pdf' : 'Technische-Programmbeschreibung_LV-Module_Startseite-Verwaltung.pdf') + (n ? '?s=' + n + '#page=' + n : '');
+  }
+  const en = spr && voll(HILFE_START.en);
+  const S = (en ? HILFE_START.en : (HILFE_START.de || HILFE_START)) || {};
+  for (; k && !n; k = k.includes('.') ? k.slice(0, k.lastIndexOf('.')) : '') n = S[k] || 0;
+  return 'docs/' + (en ? 'User-Manual_LV-Module_Start-Page-Administration.pdf' : 'Bedienungsanleitung_LV-Module_Startseite-Verwaltung.pdf') + (n ? '?s=' + n + '#page=' + n : '');
+}
+function hilfeAktualisieren(tpb) { const a = document.getElementById('lvHilfeLink'); if (a) a.href = hilfeHref(tpb); }
+window.addEventListener('hashchange', () => hilfeAktualisieren());
+document.addEventListener('click', ev => { if (ev.target && ev.target.id === 'lvHilfeLink') hilfeAktualisieren(ev.shiftKey); }, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'F1' || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  ev.preventDefault();
+  const w = window.open(hilfeHref(ev.shiftKey), 'lvHilfe');
+  if (w) { try { w.focus(); } catch (e) {} }
+});
+
 // ═══ Impressum, Datenschutz, Nutzungsbedingungen (Texte: lib/rechtliches.js) ═══
 function betreiber() {
   const d = {};
@@ -257,7 +298,7 @@ function betreiberOffen() {
 }
 function rechtHtml(art) {
   const b = betreiber();
-  const w = Object.assign({ stand: window.RECHT_STAND, link_nutzung: '#nutzung', link_deutsch: '?sprache=de#' + art }, Object.fromEntries(Object.entries(b).map(([k, v]) => [k, h(v)])));
+  const w = Object.assign({ stand: window.RECHT_STAND, link_nutzung: '#nutzung', link_lizenz: '#lizenz', link_lizenztext: 'LICENSE.txt', link_hinweise: 'THIRD-PARTY-NOTICES.txt', link_deutsch: '?sprache=de#' + art }, Object.fromEntries(Object.entries(b).map(([k, v]) => [k, h(v)])));
   if (!String(b.gegenstand_en || '').trim()) w.gegenstand_en = h(b.gegenstand || '');
   return rechtSeiten()[art][1]
     .replace(/<(p|span) data-opt="(\w+)">([\s\S]*?)<\/\1>/g, (m, t, k, i) => String(b[k] || '').trim() ? `<${t}>${i}</${t}>` : '')
@@ -268,8 +309,8 @@ const rechtEn = () => typeof window.lvSprache === 'function' && window.lvSprache
 const rechtSeiten = () => rechtEn() ? window.RECHT_SEITEN_EN : window.RECHT_SEITEN;
 function v_recht(art) {
   const [t] = rechtSeiten()[art];
-  const l = rechtEn() ? { impressum: 'Legal Notice', datenschutz: 'Privacy', nutzung: 'Terms of Use', barrierefreiheit: 'Accessibility' }
-                      : { impressum: 'Impressum', datenschutz: 'Datenschutz', nutzung: 'Nutzungsbedingungen', barrierefreiheit: 'Barrierefreiheit' };
+  const l = rechtEn() ? { impressum: 'Legal Notice', datenschutz: 'Privacy', nutzung: 'Terms of Use', lizenz: 'Licence', poc: 'Proof of Concept', barrierefreiheit: 'Accessibility' }
+                      : { impressum: 'Impressum', datenschutz: 'Datenschutz', nutzung: 'Nutzungsbedingungen', lizenz: 'Lizenz', poc: 'Proof of Concept', barrierefreiheit: 'Barrierefreiheit' };
   seite(t, `<article class="recht" lang="${rechtEn() ? 'en-GB' : 'de'}"><h1 class="seiten-titel">${h(t)}</h1>${rechtHtml(art)}
     <p class="recht-fuss">${Object.keys(l).filter(k => k !== art).map(k => `<a href="#${k}">${l[k]}</a>`).join(' · ')} · <a href="#start">${rechtEn() ? 'Back to the start page' : 'Zur Startseite'}</a></p></article>`, { breit: true });
 }
@@ -306,7 +347,7 @@ function v_anmelden(fehler, q) {
     ${feld('passwort', 'Passwort', 'password', '', 'required autocomplete="current-password"')}${knopf('Weiter')}</form>
     <div class="links"><a href="#vergessen">Passwort vergessen?</a><a href="#registrieren">Zugang beantragen</a></div>
     <p class="klein">Danach wird der 6-stellige Code aus dem Microsoft Authenticator abgefragt.</p>
-    <p class="klein recht-hinweis">Die Nutzung erfolgt nach den <a href="#nutzung">Nutzungsbedingungen</a>: Die Software wird bereitgestellt, wie sie ist und sofern sie aufrufbar ist; auch nach der Freischaltung besteht kein Anspruch auf Anpassungen oder weitere Rechte.<br><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>`, { fehler });
+    <p class="klein recht-hinweis">Die Nutzung erfolgt nach den <a href="#nutzung">Nutzungsbedingungen</a>: Die Software wird bereitgestellt, wie sie ist und sofern sie aufrufbar ist; auch nach der Freischaltung besteht kein Anspruch auf Anpassungen durch den Betreiber.<br><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></p>`, { fehler });
 }
 function vorBenutzer() {
   if (!Z.vor || Date.now() - Z.vor.zeit > 10 * 60000) { Z.vor = null; Z.meldung = 'Bitte erneut anmelden.'; go('anmelden'); return null; }
@@ -318,7 +359,7 @@ function v_code(fehler) {
   const u = vorBenutzer(); if (!u) return;
   if (!u.totp) return go('einrichten2fa');
   seite('Bestätigungscode', `<p>Öffne den <b>Microsoft Authenticator</b> und gib den 6-stelligen Code für <b>LV-Module</b> ein.</p>
-    <form data-f="code" class="form">${codeFeld()}${knopf('Anmelden')}</form>
+    <form data-f="code" class="form">${codeFeld().replace('<input ', '<input autofocus ')}${knopf('Anmelden')}</form>
     <details class="klein"><summary>Handy nicht zur Hand?</summary><p>Statt des Codes kannst du einen deiner <b>Wiederherstellungscodes</b> eingeben (Form XXXXX-XXXXX). Jeder Code gilt nur einmal.</p></details>
     <div class="links"><a href="#anmelden">Abbrechen</a></div>`, { fehler });
 }
@@ -351,12 +392,18 @@ function v_codes() {
     <ul class="codes">${r.codes.map(c => `<li><code>${h(c)}</code></li>`).join('')}</ul><p class="klein">Konto: ${h(r.email)} · erstellt ${new Date().toLocaleString('de-AT')}</p>
     <div class="knopfzeile"><button type="button" class="knopf" onclick="window.print()">Drucken</button><a class="knopf primaer" href="#start">Weiter zu den Modulen</a></div>`);
 }
+// Telefonnummer: Ziffern, +, Leerzeichen, / ( ) - · 6 bis 30 Zeichen
+function telefonFehler(t, pflicht) {
+  if (!t) return pflicht ? 'Bitte eine Telefonnummer angeben (erscheint als Tel.-Nr. des Sachbearbeiters in den Modulen).' : '';
+  return /^\+?[0-9][0-9 \/()\-]{5,29}$/.test(t) ? '' : 'Bitte eine gültige Telefonnummer angeben (Ziffern, +, Leerzeichen, / ( ) -).';
+}
 function v_registrieren(fehler) {
   const d = Z.reg || {};
   seite('Zugang beantragen', `<form data-f="registrieren" class="form">${feld('name', 'Vor- und Nachname', 'text', d.name, 'required maxlength="100" autocomplete="name"')}
     ${feld('firma', 'Firma', 'text', d.firma, 'maxlength="100" autocomplete="organization"')}${feld('email', 'E-Mail-Adresse', 'email', d.email, 'required autocomplete="email"')}
+    ${feld('telefon', 'Telefonnummer', 'tel', d.telefon, 'required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="+43 664 1234567"')}
     ${feld('passwort', 'Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}${feld('passwort2', 'Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}
-    <label class="check"><input type="checkbox" name="zustimmung" value="1" required> <span>Ich akzeptiere die <a href="#nutzung" target="_blank">Nutzungsbedingungen</a>. Mir ist bewusst, dass ich auch nach der Freischaltung keinen Anspruch auf Anpassungen, Adaptierungen oder weitere Rechte habe und die Software so nutze, wie sie ist und sofern sie aufrufbar ist. Die <a href="#datenschutz" target="_blank">Datenschutzerklärung</a> habe ich gelesen; Name, Firma und E-Mail-Adresse dürfen für die Verwaltung des Zugangs gespeichert werden.</span></label>${knopf('Zugang beantragen')}</form>
+    <label class="check"><input type="checkbox" name="zustimmung" value="1" required> <span>Ich akzeptiere die <a href="#nutzung" target="_blank">Nutzungsbedingungen</a>. Mir ist bewusst, dass ich auch nach der Freischaltung keinen Anspruch auf Anpassungen oder Adaptierungen durch den Betreiber habe und die Software so nutze, wie sie ist und sofern sie aufrufbar ist. Die <a href="#datenschutz" target="_blank">Datenschutzerklärung</a> habe ich gelesen; Name, Firma und E-Mail-Adresse dürfen für die Verwaltung des Zugangs gespeichert werden.</span></label>${knopf('Zugang beantragen')}</form>
     <p class="klein">Der Antrag wird in diesem Programmordner gespeichert; der Browser fragt dafür nach dem Ordner. Danach schaltet der Administrator den Zugang frei. Für die Anmeldung brauchst du den <b>Microsoft Authenticator</b> am Handy.</p>
     <div class="links"><a href="#anmelden">Schon registriert? Anmelden</a></div>`, { fehler });
 }
@@ -394,7 +441,7 @@ function v_start(u, s) {
     <section><div class="flow">${karten}</div></section>
     <section class="notes"><div class="note"><h3>Browser</h3>Am besten <b>Chrome</b> oder <b>Edge</b>. Nur dort können die Module direkt in den Projektordner schreiben.</div>
     <div class="note"><h3>Ordner</h3><pre>lv-viewer / lv-digbtb / lv-abrechner / lv-gutschrift
-lib\\      Bibliotheken, Schriften
+lib\\      <span>Bibliotheken, Schriften</span>
 daten\\    benutzer.js, firmendaten.js, nummernkreise.json,
           gutschrift-firmendaten.js, gutschrift-nummernkreise.json
 Projekte\\&lt;Projekt&gt;\\  .onlv .xml .dbtb Anlagen\\</pre></div>
@@ -404,9 +451,12 @@ Projekte\\&lt;Projekt&gt;\\  .onlv .xml .dbtb Anlagen\\</pre></div>
 function v_konto(u, fehler, ok) {
   const gr = (u.gruppen || []).map(id => (DB.gruppen.find(g => g.id === id) || {}).name).filter(Boolean);
   const mod = LVZ.moduleVon(DB, u).map(k => LVZ.MODULE[k].name);
-  seite('Mein Konto', `<dl class="daten"><dt>Name</dt><dd>${h(u.name)}</dd><dt>E-Mail</dt><dd>${h(u.email)}</dd><dt>Firma</dt><dd>${h(u.firma || '–')}</dd>
+  seite('Mein Konto', `<dl class="daten"><dt>Name</dt><dd>${h(u.name)}</dd><dt>E-Mail</dt><dd>${h(u.email)}</dd><dt>Firma</dt><dd>${h(u.firma || '–')}</dd><dt>Telefon</dt><dd>${h(u.telefon || '–')}</dd>
     <dt>Gruppen</dt><dd>${h(gr.length ? gr.join(', ') : (u.admin ? 'Administrator' : '–'))}</dd><dt>Module</dt><dd>${h(mod.join(', ') || 'keine')}</dd>
+    <dt>Rolle im Bautagebuch</dt><dd>${h(LVZ.rolleVon(DB, u).split(',').filter(Boolean).map(x => x === 'AG' ? 'Auftraggeber' : 'Auftragnehmer').join(' / ') || 'frei wählbar')}</dd>
     <dt>Wiederherstellungscodes</dt><dd>${(u.codes || []).filter(c => !c.verwendet).length} von 10 übrig</dd></dl>
+    <h2>Telefonnummer</h2><p class="klein">Erscheint in den Modulen als Tel.-Nr. neben dem Sachbearbeiter (Deckblatt).</p>
+    <form data-f="telefon" class="form">${feld('telefon', 'Telefonnummer', 'tel', u.telefon || '', 'maxlength="30" autocomplete="tel" inputmode="tel" placeholder="+43 664 1234567"')}${knopf('Telefonnummer speichern', '')}</form>
     <h2>Passwort ändern</h2><form data-f="passwort" class="form"><input type="hidden" name="email" value="${h(u.email)}" autocomplete="username">
     ${feld('alt', 'Bisheriges Passwort', 'password', '', 'required autocomplete="current-password"')}${feld('passwort', 'Neues Passwort', 'password', '', `required minlength="${MIN_PW}" autocomplete="new-password"`)}
     ${feld('passwort2', 'Neues Passwort wiederholen', 'password', '', 'required autocomplete="new-password"')}${pwRegel}${codeFeld()}${knopf('Passwort ändern')}</form>
@@ -451,7 +501,7 @@ function a_benutzer(a) {
       if (!selbst) k.push(knopf('Löschen', 'klein gefahr', `name="aktion" value="loeschen" data-bestaetigen="${h(u.name)} endgültig löschen?"`));
       const mods = LVZ.moduleVon(DB, u).map(m => LVZ.MODULE[m].name);
       return `<form data-f="admin_benutzer" class="bz bz-${h(u.status)}"><input type="hidden" name="id" value="${h(u.id)}">
-        <div class="bz-kopf"><div><b>${h(u.name)}</b>${selbst ? ' <span class="klein">(du)</span>' : ''}<div class="klein">${h(u.email)}${u.firma ? ' · ' + h(u.firma) : ''}</div></div>
+        <div class="bz-kopf"><div><b>${h(u.name)}</b>${selbst ? ' <span class="klein">(du)</span>' : ''}<div class="klein">${h(u.email)}${u.firma ? ' · ' + h(u.firma) : ''}${u.telefon ? ' · ☎ ' + h(u.telefon) : ''}</div></div>
         <span class="status s-${h(u.status)}">${h(STATUS_TEXT[u.status] || u.status)}</span></div>
         <div class="bz-gruppen">${chips}</div>
         <div class="bz-fuss"><span class="klein">${info.join(' · ')}<br>Module: <b>${h(mods.join(', ') || 'keine')}</b></span><span class="knopfzeile">${k.join('')}</span></div></form>`;
@@ -459,16 +509,17 @@ function a_benutzer(a) {
 }
 function a_gruppen() {
   const modCheck = hat => Object.entries(LVZ.MODULE).map(([k, m]) => `<label class="chip"><input type="checkbox" name="module" value="${k}"${(hat || []).includes(k) ? ' checked' : ''}> ${h(m.name)}</label>`).join('');
-  return '<p class="klein">Eine Gruppe legt fest, welche Module ihre Mitglieder öffnen dürfen. Ein Benutzer kann in mehreren Gruppen sein.</p>'
+  const rolleSel = hat => `<label class="chip rolle">Rolle im Bautagebuch <select name="rolle" aria-label="Rolle im Bautagebuch">` + [['', 'frei wählbar'], ['AG', 'Auftraggeber'], ['AN', 'Auftragnehmer']].map(([k, v]) => `<option value="${k}"${k === hat ? ' selected' : ''}>${v}</option>`).join('') + `</select></label>`;
+  return '<p class="klein">Eine Gruppe legt fest, welche Module ihre Mitglieder öffnen dürfen. Ein Benutzer kann in mehreren Gruppen sein. Die <b>Rolle im Bautagebuch</b> bestimmt, ob die Mitglieder in LV-digBtb das Bautagebuch des Auftraggebers oder des Auftragnehmers führen (getrennte Bücher); „frei wählbar“ = Auswahl im Modul.</p>'
     + DB.gruppen.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(g => {
       const n = DB.benutzer.filter(u => (u.gruppen || []).includes(g.id)).length;
       return `<form data-f="admin_gruppe" class="bz"><input type="hidden" name="id" value="${h(g.id)}">
         <div class="gz"><input name="name" value="${h(g.name)}" required aria-label="Gruppenname" class="gz-name"><input name="beschreibung" value="${h(g.beschreibung || '')}" placeholder="Beschreibung" aria-label="Beschreibung"></div>
-        <div class="bz-gruppen">${modCheck(g.module)}</div>
+        <div class="bz-gruppen">${modCheck(g.module)}${rolleSel(LVZ.gruppenRolle(g))}</div>
         <div class="bz-fuss"><span class="klein">${n} Mitglied${n === 1 ? '' : 'er'}</span><span class="knopfzeile">${knopf('Speichern', 'klein', 'name="aktion" value="speichern"')}${knopf('Löschen', 'klein gefahr', `name="aktion" value="loeschen" data-bestaetigen="Gruppe „${h(g.name)}“ löschen?"`)}</span></div></form>`;
     }).join('')
     + `<form data-f="admin_gruppe" class="bz neu"><div class="gz"><input name="name" placeholder="Neue Gruppe" required aria-label="Name der neuen Gruppe" class="gz-name"><input name="beschreibung" placeholder="Beschreibung" aria-label="Beschreibung"></div>
-      <div class="bz-gruppen">${modCheck([])}</div><div class="bz-fuss"><span></span><span class="knopfzeile">${knopf('＋ Gruppe anlegen', 'primaer klein', 'name="aktion" value="neu"')}</span></div></form>`;
+      <div class="bz-gruppen">${modCheck([])}${rolleSel('')}</div><div class="bz-fuss"><span></span><span class="knopfzeile">${knopf('＋ Gruppe anlegen', 'primaer klein', 'name="aktion" value="neu"')}</span></div></form>`;
 }
 function a_protokoll() {
   const rows = (DB.protokoll || []).slice(-300).reverse();
@@ -516,10 +567,10 @@ const FORMS = {
     const hd = await ordner(true);
     if (await dateiLesen(hd)) throw new Error(`In „${hd.name}“ gibt es schon daten\\benutzer.js. Bitte die Seite neu laden.`);
     const { rec } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
-    const g = (n, b, m) => ({ id: uuid(), name: n, beschreibung: b, module: m });
+    const g = (n, b, m, r) => ({ id: uuid(), name: n, beschreibung: b, module: m, rolle: r || '' });
     const db = { version: 1, id: uuid(), schluessel: LVZ.b64(LVZ.zufall(32)), erstellt: jetztIso(),
-      gruppen: [g('Auftraggeber', 'Planung beim Auftraggeber', ['viewer']), g('Baustelle', 'Bautagebuch auf der Baustelle', ['digbtb']),
-                g('Abrechnung', 'Bautagebuch und Abrechnung', ['digbtb', 'abrechner']), g('Gutschrift', 'Prüfung und Gutschrift beim Auftraggeber', ['viewer', 'gutschrift']), g('Alle Module', 'Zugriff auf alle Module', ['viewer', 'digbtb', 'abrechner', 'gutschrift'])],
+      gruppen: [g('Auftraggeber', 'Planung und Bautagebuch beim Auftraggeber', ['viewer', 'digbtb'], 'AG'), g('Baustelle', 'Bautagebuch auf der Baustelle', ['digbtb'], 'AN'),
+                g('Abrechnung', 'Bautagebuch und Abrechnung', ['digbtb', 'abrechner'], 'AN'), g('Gutschrift', 'Prüfung und Gutschrift beim Auftraggeber', ['viewer', 'digbtb', 'gutschrift'], 'AG'), g('Alle Module', 'Zugriff auf alle Module', ['viewer', 'digbtb', 'abrechner', 'gutschrift'])],
       benutzer: [{ id: uuid(), email, name, firma: '', pw: rec, status: 'aktiv', admin: true, gruppen: [], sv: 1, totp: null, codes: [], erstellt: jetztIso(), freigeschaltet: jetztIso() }],
       protokoll: [] };
     proto(db, 'einrichtung', db.benutzer[0]);
@@ -600,22 +651,22 @@ const FORMS = {
   },
   async registrieren(f) {
     await dbNeuLaden();
-    const d = { name: wert(f, 'name').trim(), firma: wert(f, 'firma').trim(), email: wert(f, 'email').trim() };
+    const d = { name: wert(f, 'name').trim(), firma: wert(f, 'firma').trim(), email: wert(f, 'email').trim(), telefon: wert(f, 'telefon').trim() };
     Z.reg = d;
     const pw = wert(f, 'passwort');
-    let e = d.name.length < 3 ? 'Bitte den vollständigen Namen angeben.' : (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? 'Bitte eine gültige E-Mail-Adresse angeben.' : pwFehler(pw, wert(f, 'passwort2'), d.email));
+    let e = d.name.length < 3 ? 'Bitte den vollständigen Namen angeben.' : (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? 'Bitte eine gültige E-Mail-Adresse angeben.' : (telefonFehler(d.telefon, true) || pwFehler(pw, wert(f, 'passwort2'), d.email)));
     if (!e && DB.benutzer.some(x => norm(x.email) === norm(d.email))) e = 'Für diese E-Mail-Adresse gibt es schon einen Zugang. Passwort vergessen? Mit einem Wiederherstellungscode selbst zurücksetzen.';
     if (e) { Z.letzterFehler = h(e); return route(); }
     const { rec } = await LVZ.geheimNeu(pw, LVZ.ITER_PW);
     await dbAendern(db => {
       if (db.benutzer.some(x => norm(x.email) === norm(d.email))) throw new Error('Für diese E-Mail-Adresse gibt es schon einen Zugang.');
-      const u = { id: uuid(), email: d.email, name: d.name.slice(0, 100), firma: d.firma.slice(0, 100), pw: rec, status: 'wartet', admin: false, gruppen: [], sv: 1, totp: null, codes: [], erstellt: jetztIso() };
+      const u = { id: uuid(), email: d.email, name: d.name.slice(0, 100), firma: d.firma.slice(0, 100), telefon: d.telefon.slice(0, 30), pw: rec, status: 'wartet', admin: false, gruppen: [], sv: 1, totp: null, codes: [], erstellt: jetztIso() };
       db.benutzer.push(u); proto(db, 'registrierung', u, `Nutzungsbedingungen und Datenschutzerklärung (Stand ${window.RECHT_STAND || ''}) akzeptiert`);
     });
     Z.reg = null;
     const an = admins().map(a => a.email);
     seite('Antrag gespeichert', `<p>Dein Antrag ist gespeichert. Der Administrator sieht ihn beim nächsten Öffnen der Administration.</p>
-      ${an.length ? `<p><a class="knopf primaer" href="${h(mailto(an, 'LV-Module: neuer Zugangsantrag', `Hallo,\n\nich habe einen Zugang zu den LV-Modulen beantragt. Bitte freischalten.\n\nName:   ${d.name}\nFirma:  ${d.firma}\nE-Mail: ${d.email}\n\nDanke`))}">✉ Administrator per E-Mail verständigen</a></p>` : ''}
+      ${an.length ? `<p><a class="knopf primaer" href="${h(mailto(an, 'LV-Module: neuer Zugangsantrag', `Hallo,\n\nich habe einen Zugang zu den LV-Modulen beantragt. Bitte freischalten.\n\nName:   ${d.name}\nFirma:  ${d.firma}\nE-Mail: ${d.email}\nTelefon: ${d.telefon}\n\nDanke`))}">✉ Administrator per E-Mail verständigen</a></p>` : ''}
       <p class="klein">Nach der Freischaltung meldest du dich hier an und richtest den Microsoft Authenticator ein.</p><div class="links"><a href="#anmelden">Zur Anmeldung</a></div>`);
   },
   async vergessen(f) {
@@ -655,6 +706,13 @@ const FORMS = {
     try { localStorage.setItem('lvZugangSchritt_' + u.id, String(s)); } catch (e2) { /* ohne Speicher */ }
     await LVZ.sitzungNeu(DB, benutzerVon(DB, u.id));
     v_konto(benutzerVon(DB, u.id), '', 'Das Passwort wurde geändert. Andere Anmeldungen (z. B. in anderen Browsern) sind damit beendet.');
+  },
+  async telefon(f) {
+    const r = await LVZ.sitzungPruefen(DB); if (!r.ok) return go('anmelden');
+    const tel = wert(f, 'telefon').trim(), e = telefonFehler(tel, false);
+    if (e) return v_konto(r.u, h(e));
+    await dbAendern(db => { const x = benutzerVon(db, r.u.id); x.telefon = tel.slice(0, 30); proto(db, 'telefon_geaendert', x); });
+    v_konto(benutzerVon(DB, r.u.id), '', 'Die Telefonnummer ist gespeichert. Sie gilt beim nächsten Öffnen eines Moduls.');
   },
   async codesneu(f) {
     const r = await LVZ.sitzungPruefen(DB); if (!r.ok) return go('anmelden');
@@ -712,13 +770,14 @@ const FORMS = {
     const r = await LVZ.sitzungPruefen(DB); if (!r.ok || !r.u.admin) return go('anmelden');
     const id = wert(f, 'id'), name = wert(f, 'name').trim(), beschreibung = wert(f, 'beschreibung').trim();
     const module = Array.from(f.querySelectorAll('input[name=module]:checked')).map(i => i.value);
+    const rolle = ['AG', 'AN'].includes(wert(f, 'rolle')) ? wert(f, 'rolle') : '';
     let ok = '';
     await dbAendern(db => {
       if (aktion === 'loeschen') { const g = db.gruppen.find(x => x.id === id); db.gruppen = db.gruppen.filter(x => x.id !== id); db.benutzer.forEach(u => { u.gruppen = (u.gruppen || []).filter(x => x !== id); }); proto(db, 'admin_gruppe', benutzerVon(db, r.u.id), 'gelöscht: ' + (g ? g.name : id)); ok = 'Gruppe gelöscht.'; return; }
       if (!name) throw new Error('Bitte einen Gruppennamen angeben.');
       if (db.gruppen.some(x => norm(x.name) === norm(name) && x.id !== id)) throw new Error('Eine Gruppe mit diesem Namen gibt es schon.');
-      if (aktion === 'neu') db.gruppen.push({ id: uuid(), name, beschreibung, module });
-      else { const g = db.gruppen.find(x => x.id === id); if (!g) throw new Error('Gruppe nicht gefunden.'); Object.assign(g, { name, beschreibung, module }); }
+      if (aktion === 'neu') db.gruppen.push({ id: uuid(), name, beschreibung, module, rolle });
+      else { const g = db.gruppen.find(x => x.id === id); if (!g) throw new Error('Gruppe nicht gefunden.'); Object.assign(g, { name, beschreibung, module, rolle }); }
       proto(db, 'admin_gruppe', benutzerVon(db, r.u.id), `${name}: ${module.join(',')}`);
       ok = `Gruppe „${h(name)}“ gespeichert.`;
     });

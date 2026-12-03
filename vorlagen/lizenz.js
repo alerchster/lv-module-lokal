@@ -15,5 +15,5 @@ window.LICENSE = {
   validUntil: 'unbefristet',          // JJJJ-MM-TT oder 'unbefristet'; abgelaufen wird rot angezeigt (keine Sperre)
   // Edition: 'light' (Kern), 'pro' (+ Änderungshistorie), 'extended' (+ Dashboard, PDF-Report)
   edition:    'extended',
-  copyright:  '© 2026 [URHEBER-NAME] – Alle Rechte vorbehalten · Nicht zur Weitergabe ohne Genehmigung',
+  copyright:  '© 2026 Ing. Anton Lerchster · GNU AGPL-3.0-or-later',
 };

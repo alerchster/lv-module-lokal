@@ -42,6 +42,7 @@ header .wrap, .kopf { display: flex; align-items: center; justify-content: space
   border: 1px solid var(--bd); border-radius: 6px; padding: 7px 12px;
 }
 .theme-btn:hover { color: var(--tx); border-color: var(--bd2); }
+a.hilfe-btn { text-decoration: none; display: inline-block; }
 
 /* Einleitung */
 .intro { padding-top: 40px; padding-bottom: 30px; }
@@ -117,7 +118,7 @@ main.schmal { max-width: 520px; padding-top: 48px; padding-bottom: 60px; }
 .menue .wer { color: var(--tx); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.brand { text-decoration: none; }
 .karte-form { background: var(--s1); border: 1px solid var(--bd); border-radius: 12px; padding: 28px 30px 26px; }
-.karte-form h1, .seiten-titel { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; margin: 0 0 18px; letter-spacing: -.01em; }
+.karte-form h1, .seiten-titel { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; margin: 0 0 18px; letter-spacing: -.01em; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .seiten-titel { margin-top: 34px; }
 .karte-form h2 { font-family: 'Syne', sans-serif; font-size: 16px; margin: 28px 0 10px; padding-top: 18px; border-top: 1px solid var(--bd); }
 .karte-form p { color: var(--tx2); margin: 0 0 14px; }
@@ -197,6 +198,8 @@ main.wrap > .meldung { margin-top: 20px; }
 .chip:has(input:checked) { color: var(--tx); border-color: var(--acc); background: var(--accg); }
 .chip input { accent-color: var(--acc); margin: 0; }
 .chip.admin { border-style: dashed; }
+.chip.rolle { border-style: dotted; cursor: default; }
+.chip.rolle select { background: var(--s1); color: var(--tx); border: 1px solid var(--bd); border-radius: 10px; padding: 1px 6px; font: inherit; }
 .bz-fuss { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .status { font-family: 'DM Mono', monospace; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; white-space: nowrap; border: 1px solid; }
 .s-aktiv { color: var(--ok); } .s-wartet { color: var(--acc); background: var(--accg); } .s-unbestaetigt { color: var(--tx3); } .s-gesperrt { color: var(--fehl); }
@@ -216,6 +219,7 @@ main.wrap > .meldung { margin-top: 20px; }
   .menue .wer { display: none; }
   .menue { gap: 10px; }
   .theme-btn { display: none; }
+  a.hilfe-btn { display: inline-block; }
   .karte-form { padding: 22px 18px; border-radius: 10px; }
   main.schmal { padding-top: 22px; }
   .gz { grid-template-columns: 1fr; }
@@ -253,3 +257,16 @@ kbd { font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; padding:
 
 
 .recht-uebersetzung { font-size: 13px; padding: 10px 14px; border-left: 3px solid var(--acc); background: var(--s2, rgba(0,0,0,.04)); color: var(--tx2); margin: 0 0 18px; }
+
+/* Hintergrund: Lageplan (Vektorgrafik, spec/hintergrund/gen3.py) – nur Zierde, Mitte bleibt ruhig für Lesbarkeit */
+html { background: var(--bg); }
+body.mit-hg { background: transparent; }
+body.mit-hg::before, body.mit-hg::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body.mit-hg::before { background: url(hintergrund-dunkel.svg) center / cover no-repeat; opacity: .55; }
+body.mit-hg::after { background: radial-gradient(ellipse 55% 70% at 50% 45%, var(--bg) 25%, transparent 80%); opacity: .75; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) body.mit-hg::before { background-image: url(hintergrund-hell.svg); opacity: .6; } }
+:root[data-theme="light"] body.mit-hg::before { background-image: url(hintergrund-hell.svg); opacity: .6; }
+@media (max-width: 700px) { body.mit-hg::before { opacity: .3; } }
+@media print, (forced-colors: active) { body.mit-hg::before, body.mit-hg::after { display: none; } }
+/* Rechtstexte: langer Lesetext ohne Hintergrund */
+body.mit-hg:has(article.recht)::before, body.mit-hg:has(article.recht)::after { display: none; }

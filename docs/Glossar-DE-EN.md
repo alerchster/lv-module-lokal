@@ -16,6 +16,7 @@ Regeln:
 |---|---|---|
 | LV-Viewer | LV-Viewer | Markenname bleibt; Untertitel „Bill of Quantities Viewer“ |
 | LV-digBtb (digitales Bautagebuch) | LV-digBtb | Untertitel „Digital Site Diary“ |
+| LV-digBtb mobil | LV-digBtb mobil | Smartphone-Variante; Untertitel „Site Diary on the Phone“ |
 | LV-Abrechner | LV-Abrechner | Untertitel „Progress Billing“ |
 | LV-Gutschrift | LV-Gutschrift | Untertitel „Self-Billing“ |
 | LV-Cockpit (Startseite) | LV-Cockpit | |
@@ -86,6 +87,9 @@ Regeln:
 | Deutsch | English | Alternative / Hinweis |
 |---|---|---|
 | Leistung (Abrechnungsabschnitt) | Billing Period Entry | Work Package |
+| Teilleistung n (LV-digBtb) | Interim Billing Period n | |
+| Schlussleistung (LV-digBtb) | Final Billing Period | |
+| Gesamtleistung (LV-digBtb) | Overall Billing Period | |
 | Leistungszeitraum | Period of Performance | Billing Period |
 | Teilrechnung | Interim Invoice | Partial Invoice |
 | Schlussrechnung | Final Invoice | Final Account |
@@ -122,6 +126,18 @@ Regeln:
 | Anordnung | Instruction | |
 | Freigabe | Approval | |
 | gesperrt / abgeschlossen | locked / closed | |
+| Dokumentation (Reiter in LV-digBtb) | Documentation | am Handy: Tagebuch / Diary |
+| Rolle im Bautagebuch | Role in the site diary | Auftraggeber = Employer, Auftragnehmer = Contractor |
+| Bautagebuch des Auftraggebers | Employer's site diary | getrennte Bücher |
+| Arbeitszeit | Working hours | |
+| Ausgeführte Arbeiten | Work carried out | |
+| Besprechung | Meeting | |
+| Lieferung | Delivery | |
+| Sicherheit / Unfall | Safety / accident | |
+| Abnahme / Bestätigung | Acceptance / confirmation | |
+| Leistung bestätigen | Confirm billing period entry | |
+| mit Vorbehalt bestätigen | confirm with reservation | |
+| Bemerkung / Vorbehalt | Remark / reservation | |
 
 ## 6. Beteiligte und Stammdaten
 
@@ -154,6 +170,9 @@ Regeln:
 | Gruppe / Rechte | Group / Permissions | |
 | Protokoll | Log | Audit Log |
 | Lizenz (light / pro / extended) | Licence (light / pro / extended) | britische Schreibung „Licence“ |
+| Lizenz und Quellcode | Licence and Source Code | Seite der Rechtstexte (GNU AGPL-3.0) |
+| Adresse des Quellcodes | Source code address | Betreiberdaten |
+| freie Software | free software | |
 | Impressum | Legal Notice | Imprint |
 | Datenschutzerklärung | Privacy Policy | |
 | Nutzungsbedingungen | Terms of Use | |
@@ -179,4 +198,8 @@ Regeln:
 | Rückgängig | Undo |
 | Hinweis / Warnung / Fehler | Note / Warning / Error |
 | Projekt / Projektordner | Project / Project Folder |
+| Gerätespeicher (LV-digBtb mobil) | Device Storage |
+| Teilen (Teilen-Menü des Handys) | Share |
+| Zwischenstand senden | Send interim status |
+| Zum Startbildschirm hinzufügen | Add to Home screen |
 | Ausgabesprache | Output Language |

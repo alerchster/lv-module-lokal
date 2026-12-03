@@ -25,6 +25,7 @@ window.FIRMENDATEN = {
       uid: 'ATU12345678',
       firmenbuch: 'FN 000000a', gericht: 'Landesgericht Musterstadt',
       iban: 'AT611904300234573201', bic: 'BKAUATWW', bank: 'Musterbank AG',
+      zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Rechnung
       // Lieferantennummer beim jeweiligen Auftraggeber (Schlüssel = Name wie in der ONLV)
       lieferantennr: { 'KNG-Kärnten Netz GmbH': '400123' },
       // Nummernkreise: {jahr} = 4-stelliges Jahr, {nr:5} = laufende Nummer, 5-stellig
@@ -43,6 +44,7 @@ window.FIRMENDATEN = {
       uid: 'ATU12345678',
       firmenbuch: 'FN 000000a', gericht: 'Landesgericht Musterstadt',
       iban: 'AT611904300234573201', bic: 'BKAUATWW', bank: 'Musterbank AG',
+      zahlungsbedingungen: '14 Tage mit 3 % Skonto, oder 30 Tage netto',   // unten auf der Rechnung
       lieferantennr: { 'KNG-Kärnten Netz GmbH': '400124' },
       nummernkreis: {
         rechnung:   { muster: '{jahr}-S2-{nr:5}',    jaehrlichNeu: true },
